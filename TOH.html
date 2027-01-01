@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Towers of Hanoi</title>
+<style>
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;max-width:800px;margin:0 auto;padding:1rem;line-height:1.55;color:#111;background:#fff}
+h2{border-bottom:1px solid #ccc;padding-bottom:.3rem;margin-top:2.2rem}
+a{color:#000}
+pre{background:#f6f6f6;border:1px solid #ccc;border-radius:4px;padding:.8rem;overflow-x:auto;font-size:.9rem}
+button,select{font:700 1rem Calibri,Arial,sans-serif;min-height:42px;padding:0 .9rem;border:1px solid #000;border-radius:4px;background:#000;color:#fff;cursor:pointer}
+select{background:#fff;color:#000}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#board{position:relative;height:240px;margin:1rem 0;border-bottom:8px solid #333}
+.peg{position:absolute;bottom:0;width:33.33%;height:100%;padding:0;border:0;border-radius:4px;background:linear-gradient(#777,#777) center bottom/8px 215px no-repeat;color:#111}
+.peg span{position:absolute;top:0;left:0;right:0}
+.peg.sel{background-color:#fff1b8}
+.disk{position:absolute;height:22px;border-radius:11px;transform:translateX(-50%);color:#fff;font-size:.8rem;font-weight:700;text-align:center;line-height:22px;pointer-events:none;transition:left .25s,bottom .25s}
+#msg{min-height:1.5em;font-weight:700}
+svg{display:block;width:100%;max-width:440px;margin:auto;font-size:14px}
+svg .s{fill:#fff;stroke:#000;stroke-width:1.5}
+svg path{fill:none;stroke:#000;stroke-width:1.5;marker-end:url(#a)}
+@media (prefers-reduced-motion:reduce){.disk{transition:none}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-size:17px;overflow-wrap:break-word}
+button,select{min-height:48px;touch-action:manipulation}
+.peg{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:600px){
+ body{padding:.75rem}
+ h1{font-size:1.7rem} h2{font-size:1.35rem}
+ ul,ol{padding-left:1.2rem}
+ pre{font-size:12px;padding:.6rem}
+ .bar{display:grid;grid-template-columns:1fr 1fr}
+ .bar>*{width:100%}
+ .bar label{display:flex;gap:.5rem;align-items:center}
+ .bar select{flex:1}
+ #copy,#demoBtn{width:100%}
+}
+</style>
+</head>
+<body>
+<h1>Towers of Hanoi</h1>
+<p><a href="#try">Skip to the puzzle</a></p>
+
+<h2>The problem</h2>
+<p>You have three pegs, A, B and C, and <em>n</em> disks of different sizes. All the disks start on peg A, largest at the bottom. Move the whole tower to peg C, following these rules:</p>
+<ul>
+<li>Move only one disk at a time.</li>
+<li>Take only the top disk of a peg.</li>
+<li>Never place a larger disk on a smaller one.</li>
+</ul>
+<p>The puzzle was introduced by the French mathematician Édouard Lucas in 1883.</p>
+
+<h3>Watch it being solved with 3 disks</h3>
+<div id="demo" aria-hidden="true" style="position:relative;height:150px;border-bottom:8px solid #333"></div>
+<p id="demoText" style="font-weight:700;min-height:1.5em"></p>
+<button id="demoBtn">Play</button>
+<script>
+(function () {
+  const board = document.getElementById("demo");
+  const text = document.getElementById("demoText");
+  const btn = document.getElementById("demoBtn");
+  const moves = [[1,"A","C"],[2,"A","B"],[1,"C","B"],[3,"A","C"],[1,"B","A"],[2,"B","C"],[1,"A","C"]];
+  const x = { A: "16.67%", B: "50%", C: "83.33%" };
+  ["A", "B", "C"].forEach((name, p) => {
+    board.insertAdjacentHTML("beforeend",
+      `<div class="peg" style="left:${p * 33.33}%;background-size:8px 100px;text-align:center"><span>${name}</span></div>`);
+  });
+  const disks = [0, 1, 2].map(i => {
+    const d = document.createElement("div");
+    d.className = "disk";
+    d.textContent = i + 1;
+    d.style.width = 11 + i * 7 + "%";
+    d.style.background = `hsl(${i * 43},65%,35%)`;
+    board.append(d);
+    return d;
+  });
+  let pegs, timers = [];
+
+  function reset() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    pegs = { A: [3, 2, 1], B: [], C: [] };
+    disks.forEach((d, i) => { d.style.left = x.A; d.style.bottom = (2 - i) * 23 + "px"; });
+    text.textContent = "Goal: move the whole tower from A to C.";
+  }
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+  function play() {
+    reset();
+    btn.textContent = "Restart";
+    moves.forEach(([disk, from, to], i) => {
+      const t = 1000 + i * 1500, style = disks[disk - 1].style;
+      later(t, () => {                     // lift
+        text.textContent = `Move ${i + 1} of 7: disk ${disk} from ${from} to ${to}`;
+        pegs[from].pop();
+        style.bottom = "100px";
+      });
+      later(t + 300, () => style.left = x[to]);          // slide
+      later(t + 600, () => {                             // drop
+        style.bottom = pegs[to].length * 23 + "px";
+        pegs[to].push(disk);
+      });
+    });
+    later(1000 + 7 * 1500, () => text.textContent = "Done in 7 moves, with no larger disk ever on a smaller one.");
+  }
+
+  btn.onclick = play;
+  reset();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) play();
+})();
+</script>
+
+<h2>How to solve it</h2>
+<p>Think about the largest disk. It can move from A to C only when all the other disks are waiting on B. So:</p>
+<ol>
+<li>Move the top <em>n</em> − 1 disks from A to B, using C as the spare.</li>
+<li>Move disk <em>n</em> from A to C.</li>
+<li>Move the <em>n</em> − 1 disks from B to C, using A as the spare.</li>
+</ol>
+<p>Steps 1 and 3 are the same problem with one disk fewer. This is <strong>recursion</strong>. The base case is a single disk, which you simply move.</p>
+<p>If T(n) is the number of moves, then T(1) = 1 and T(n) = 2T(n − 1) + 1, which gives <strong>T(n) = 2<sup>n</sup> − 1</strong>. Three disks need 7 moves; ten need 1023.</p>
+
+<h2>Flowchart</h2>
+<svg viewBox="0 0 360 450" role="img" aria-label="Flowchart of the recursive solution">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#000;marker-end:none"/></marker></defs>
+<rect class="s" x="10" y="5" width="220" height="40" rx="20"/>
+<path d="M120 45V70"/>
+<polygon class="s" points="120,70 185,110 120,150 55,110"/>
+<path d="M185 110H250"/>
+<rect class="s" x="250" y="75" width="105" height="70"/>
+<path d="M120 150V180"/>
+<rect class="s" x="5" y="180" width="235" height="45"/>
+<path d="M120 225V255"/>
+<rect class="s" x="5" y="255" width="235" height="45"/>
+<path d="M120 300V330"/>
+<rect class="s" x="5" y="330" width="235" height="45"/>
+<path d="M120 375V405"/>
+<rect class="s" x="60" y="405" width="120" height="40" rx="20"/>
+<path d="M302 145V425H180"/>
+<g text-anchor="middle" style="font-size:13px">
+<text x="120" y="30">HANOI(n, source, target, spare)</text>
+<text x="120" y="115">n = 1?</text>
+<text x="215" y="102">Yes</text><text x="138" y="168">No</text>
+<text x="302" y="95">Move disk 1</text><text x="302" y="113">from source</text><text x="302" y="131">to target</text>
+<text x="122" y="207">HANOI(n−1, source, spare, target)</text>
+<text x="122" y="282">Move disk n from source to target</text>
+<text x="122" y="357">HANOI(n−1, spare, target, source)</text>
+<text x="120" y="430">Return</text>
+</g>
+</svg>
+
+<h2>Pseudocode (CLRS convention)</h2>
+<pre>TOWERS-OF-HANOI(n, source, target, spare)
+1  if n == 1
+2      move disk 1 from source to target
+3  else
+4      TOWERS-OF-HANOI(n - 1, source, spare, target)
+5      move disk n from source to target
+6      TOWERS-OF-HANOI(n - 1, spare, target, source)</pre>
+<p>Initial call: TOWERS-OF-HANOI(n, A, C, B), where n ≥ 1.</p>
+
+<h3>What the names mean</h3>
+<ul>
+<li><strong>n</strong> is the number of disks to move in this call.</li>
+<li><strong>source</strong> is the peg they are on now.</li>
+<li><strong>target</strong> is the peg they must reach.</li>
+<li><strong>spare</strong> is the third peg, used for temporary parking.</li>
+</ul>
+<p>These are roles, not fixed pegs. A peg that is the target in one call can be the spare in the next, so check the order of the names in each call.</p>
+
+<h3>Line by line</h3>
+<ul>
+<li><strong>Lines 1 and 2</strong> are the base case. With one disk, just move it. This is where the recursion stops.</li>
+<li><strong>Line 4</strong> moves the n − 1 smaller disks out of the way, onto the spare peg.</li>
+<li><strong>Line 5</strong> moves the largest of these n disks to the target.</li>
+<li><strong>Line 6</strong> brings the n − 1 smaller disks from the spare peg on top of it.</li>
+</ul>
+<p>Indentation shows which lines belong to <em>if</em> and <em>else</em>. Lines 4 and 6 call the same procedure again, and each call finishes completely before the next line runs.</p>
+
+<h3>Worked example: 2 disks</h3>
+<pre>TOWERS-OF-HANOI(2, A, C, B)
+    TOWERS-OF-HANOI(1, A, B, C)    move disk 1 from A to B
+    move disk 2 from A to C
+    TOWERS-OF-HANOI(1, B, C, A)    move disk 1 from B to C</pre>
+<p>Now trace 3 disks on paper. You should get the same 7 moves as the simulation.</p>
+
+<h2>Python code</h2>
+<button id="copy">Copy code</button>
+<pre id="code">def towers_of_hanoi(n, source, target, spare):
+    """Print the moves for n disks and return how many were made."""
+    if n == 1:
+        print(f"Move disk 1 from {source} to {target}")
+        return 1
+    count = towers_of_hanoi(n - 1, source, spare, target)
+    print(f"Move disk {n} from {source} to {target}")
+    count += 1
+    count += towers_of_hanoi(n - 1, spare, target, source)
+    return count
+
+
+n = int(input("Enter the number of disks: "))
+if n < 1:
+    print("Please enter a number of 1 or more.")
+else:
+    total = towers_of_hanoi(n, "A", "C", "B")
+    print(f"Total moves: {total}")</pre>
+<p>Save it as <code>hanoi.py</code> and run <code>python hanoi.py</code>. Try n = 3 first.</p>
+
+<h2 id="try">Try it yourself</h2>
+<p>Tap a peg to pick up its top disk, then tap the peg where you want to put it. Can you finish in the minimum number of moves?</p>
+<div class="bar">
+<label>Disks <select id="n"></select></label>
+<button id="solve">Solve it for me</button>
+<button id="step">Show next move</button>
+<button id="reset">Reset</button>
+</div>
+<div id="board"></div>
+<p id="count"></p>
+<p id="msg" aria-live="polite"></p>
+<p><strong>Challenge:</strong> solve 3, 4 and 5 disks on your own. Which peg should the smallest disk go to first when n is odd? What about when n is even?</p>
+
+<script>
+const $ = id => document.getElementById(id);
+const names = ["A", "B", "C"];
+let n, pos, moves, sel, timer, disks, helped;
+
+for (let i = 1; i <= 8; i++) $("n").add(new Option(i, i));
+$("n").value = 3;
+
+const pegs = names.map((name, p) => {
+  const b = document.createElement("button");
+  b.className = "peg";
+  b.style.left = p * 33.33 + "%";
+  b.innerHTML = `<span>${name}</span>`;
+  b.setAttribute("aria-label", "Peg " + name);
+  b.onclick = () => pick(p);
+  $("board").append(b);
+  return b;
+});
+
+const top_ = p => pos.indexOf(p) + 1;  // smallest disk on peg p, 0 if empty
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $("solve").textContent = "Solve it for me";
+}
+
+function reset() {
+  stop();
+  n = +$("n").value;
+  pos = Array(n).fill(0);   // pos[d-1] = peg holding disk d
+  moves = 0; sel = null; helped = false;
+  if (disks) disks.forEach(d => d.remove());
+  disks = pos.map((_, i) => {
+    const d = document.createElement("div");
+    d.className = "disk";
+    d.textContent = i + 1;
+    d.style.width = 8 + i * 3.3 + "%";
+    d.style.background = `hsl(${i * 43},65%,35%)`;
+    $("board").append(d);
+    return d;
+  });
+  $("msg").textContent = "";
+  draw();
+}
+
+function draw() {
+  const height = [0, 0, 0];
+  for (let i = n - 1; i >= 0; i--) {
+    disks[i].style.left = pos[i] * 33.33 + 16.67 + "%";
+    disks[i].style.bottom = height[pos[i]]++ * 23 + (sel === pos[i] && top_(sel) === i + 1 ? 20 : 0) + "px";
+  }
+  pegs.forEach((b, p) => b.classList.toggle("sel", sel === p));
+  $("count").textContent = `Moves: ${moves} | Minimum from the start: ${2 ** n - 1}`;
+}
+
+function move(from, to) {
+  const d = top_(from), t = top_(to);
+  if (t && t < d) {
+    $("msg").textContent = "You can't put a larger disk on a smaller one.";
+    return;
+  }
+  pos[d - 1] = to;
+  moves++;
+  $("msg").textContent = `Moved disk ${d} from ${names[from]} to ${names[to]}.`;
+  if (pos.every(p => p === 2)) {
+    stop();
+    $("msg").textContent = helped ? "Solved. Press Reset and try it yourself."
+      : moves === 2 ** n - 1 ? "Perfect! You used the minimum number of moves."
+      : "Solved! Now try again with fewer moves.";
+  }
+}
+
+function pick(p) {
+  if (timer) return;
+  if (sel === null) { if (top_(p)) sel = p; }
+  else { if (sel !== p) move(sel, p); sel = null; }
+  draw();
+}
+
+// Best next move from ANY position: gets disks 1..k onto peg "target"
+function next(k, target) {
+  if (k === 0) return null;
+  const from = pos[k - 1];
+  if (from === target) return next(k - 1, target);
+  return next(k - 1, 3 - from - target) || [from, target];
+}
+
+function step() {
+  const m = next(n, 2);
+  if (!m) return;
+  helped = true; sel = null;
+  move(...m);
+  draw();
+}
+
+$("step").onclick = () => { stop(); step(); };
+$("solve").onclick = () => {
+  if (timer) return stop();
+  if (!next(n, 2)) reset();
+  $("solve").textContent = "Pause";
+  step();
+  if (next(n, 2)) timer = setInterval(step, 600);
+};
+$("reset").onclick = reset;
+$("n").onchange = reset;
+
+$("copy").onclick = () => {
+  const range = document.createRange();
+  range.selectNodeContents($("code"));
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
+  $("copy").textContent = document.execCommand("copy") ? "Copied" : "Selected, now copy it";
+};
+reset();
+</script>
+</body>
+</html>
