@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Computational Approaches to Problem-Solving</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#5c5c5c;--line:#cfcfcf;--soft:#f0f0f0;--inv:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Georgia,"Times New Roman",serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;z-index:5;padding:0 12px}
+nav button{font:inherit;font-size:15px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:12px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--fg);border-color:var(--fg)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+section{display:none}section.on{display:block}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 8px}h3{font-size:16px;margin:18px 0 6px}
+p{margin:6px 0}ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+.mut{color:var(--mut)}
+.box{border:1px solid var(--line);padding:14px;margin:12px 0}
+.ex{border-left:3px solid var(--fg);padding:2px 12px;margin:12px 0;background:var(--soft)}
+button.b{font:inherit;font-size:14px;background:var(--fg);color:var(--inv);border:1px solid var(--fg);padding:5px 14px;cursor:pointer;margin:2px 4px 2px 0}
+button.b.o{background:none;color:var(--fg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+input[type=text],input[type=number]{font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:4px 8px;width:150px}
+input[type=range]{vertical-align:middle;accent-color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.cells{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.c{min-width:38px;height:38px;border:1px solid var(--fg);display:inline-flex;align-items:center;justify-content:center;font:14px ui-monospace,Menlo,Consolas,monospace;padding:0 6px}
+.c.f{background:var(--fg);color:var(--inv)}.c.d{border-style:dashed;color:var(--mut);border-color:var(--mut)}.c.x{text-decoration:line-through;color:var(--mut);border-color:var(--mut)}
+.grp{display:flex;border:2px solid var(--fg);padding:3px;gap:3px;margin:2px}
+.grp .c{height:32px;min-width:32px}
+.groups{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.dial{width:56px;height:72px;border:2px solid var(--fg);display:inline-flex;align-items:center;justify-content:center;font:34px ui-monospace,Menlo,Consolas,monospace;margin-right:6px}
+.bar{height:14px;border:1px solid var(--fg);margin:8px 0}.bar i{display:block;height:100%;background:var(--fg)}
+.tl{display:flex;height:40px;border:2px solid var(--fg);margin:8px 0;width:100%}
+.tl span{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--bg);background:var(--fg);color:var(--inv);font:13px ui-monospace,monospace;overflow:hidden}
+.node{padding:1px 0}.node span{display:inline-block;border:1px solid var(--fg);padding:0 8px;font:13px ui-monospace,monospace}.node span.r{background:var(--fg);color:var(--inv)}
+pre{background:var(--soft);border:1px solid var(--line);padding:12px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:8px 0;position:relative}
+pre .n{display:inline-block;width:26px;color:var(--mut);user-select:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}
+.cp{position:absolute;right:6px;top:6px;font-size:12px;padding:2px 8px}
+</style>
+</head>
+<body>
+<nav id="nav" role="tablist"></nav>
+<main>
+<h1>Computational Approaches to Problem-Solving</h1>
+
+<section id="bf">
+<h2>Brute-force approach</h2>
+<p>Try every possible answer, one after the other, until the correct one is found. It is always correct, but slow when the number of possibilities is large.</p>
+<div class="ex"><b>Real life:</b> A 3-digit padlock has 1000 codes (000 to 999). If you forget the code, you try 000, 001, 002 and so on until it opens.</div>
+<div class="box">
+<div class="row"><label>Secret code (0–999) <input type="number" id="bfs" min="0" max="999" value="427"></label><button class="b" id="bfgo">Run</button><button class="b o" id="bfrs">Reset</button></div>
+<div><span class="dial" id="d0">0</span><span class="dial" id="d1">0</span><span class="dial" id="d2">0</span></div>
+<div class="bar"><i id="bfbar" style="width:0"></i></div>
+<p id="bfmsg" class="mut">Attempts: 0</p>
+</div>
+<h3>How many attempts?</h3>
+<p>If each position has <i>k</i> choices and the code has <i>L</i> positions, there are <i>k</i><sup>L</sup> possibilities. Worst case, all of them are tried.</p>
+<div class="scroll"><table><tr><th>Lock or password</th><th>Possibilities</th></tr><tr><td>3-digit padlock</td><td>10³ = 1,000</td></tr><tr><td>4-digit PIN</td><td>10⁴ = 10,000</td></tr><tr><td>8 lowercase letters</td><td>26⁸ = 208,827,064,576</td></tr></table></div>
+<p>Password guessing works the same way: every combination of characters is tried in order, so each extra character multiplies the work by the size of the character set.</p>
+<h3>More examples</h3>
+<div class="scroll"><table><tr><th>Real-life situation</th><th>What brute force tries</th><th>Number of tries (n items)</th></tr>
+<tr><td>Finding a friend’s name in an unsorted contact list</td><td>Check each contact from the first one</td><td>Up to n</td></tr>
+<tr><td>Finding a lost key at home</td><td>Search every drawer and shelf one by one</td><td>Up to the number of places</td></tr>
+<tr><td>Finding two notes in your wallet that add up to the bill</td><td>Every pair of notes</td><td>n(n−1)/2</td></tr>
+<tr><td>Choosing items from a shop so that the total price is exactly your budget</td><td>Every possible subset of items</td><td>2ⁿ (20 items: 1,048,576)</td></tr>
+<tr><td>A delivery person visiting n cities and returning to the start, by the shortest route</td><td>Every possible order of visiting the cities</td><td>(n−1)! (10 cities: 362,880)</td></tr></table></div>
+<p>The first three grow slowly with n. The last two grow so fast that brute force becomes impractical for even a few dozen items, which is why smarter approaches are needed.</p>
+<h3>Visualising the examples</h3>
+<div id='exv'></div>
+<h3>Pseudocode</h3><div class="pc" data-k="bf"></div>
+<h2>More examples</h2>
+<p>Real life: searching for a word in a document. The simplest method tries the word at every position of the text.</p>
+<div id='bfx'></div>
+<h3>Pseudocode</h3><div class='pc' data-k='bf2'></div>
+</section>
+
+<section id="dc">
+<h2>Divide-and-conquer approach</h2>
+<p>Three steps: <b>Divide</b> the problem into smaller subproblems of the same kind, <b>Conquer</b> each subproblem recursively (a problem of size 1 is already solved), and <b>Combine</b> the answers.</p>
+<div class="ex"><b>Real life:</b> Sorting 100 exam papers by roll number. Split the pile in half again and again until each person holds one paper. Then pairs of people merge their sorted piles into one sorted pile, and so on until one pile remains.</div>
+<h2>Merge sort</h2>
+<div class="box">
+<div class="row"><label>Array <input type="text" id="msin" value="38,27,43,3,9,82,10"></label><button class="b o" id="msset">Set</button><button class="b o" id="msp">Previous</button><button class="b" id="msn">Next</button></div>
+<div class="groups" id="msg"></div>
+<p id="mscap"></p>
+</div>
+<p>Each box is one sub-array. Dividing stops when every box has one element. Merging repeatedly takes the smaller of the two front elements of the two sorted halves. Running time is Θ(n lg n).</p>
+<h3>Pseudocode</h3><div class="pc" data-k="ms"></div>
+<h2>Advantages</h2>
+<ul><li>Hard problems become easy small ones.</li><li>Efficient algorithms result, for example merge sort in Θ(n lg n) against Θ(n²) for simple sorts.</li><li>Subproblems are independent, so they can run in parallel.</li><li>Works well with memory caches, because small subproblems fit in fast memory.</li></ul>
+<h2>Disadvantages</h2>
+<ul><li>Recursion uses extra stack space and function-call time.</li><li>Merging needs extra memory (merge sort uses an additional array).</li><li>For very small inputs, a simple method can be faster.</li><li>If subproblems overlap (as in Fibonacci), the same work is repeated. Dynamic programming fixes this.</li></ul>
+<h2>More examples</h2>
+<p>Binary search divides a sorted list in half at every step, so it needs about lg n checks instead of n.</p>
+<div id='dcx'></div>
+<h3>Pseudocode</h3><div class='pc' data-k='dc2'></div>
+</section>
+
+<section id="dp">
+<h2>Dynamic programming approach</h2>
+<p>Solve each subproblem only once, store its answer in a table, and reuse it. It applies when subproblems <b>overlap</b> and the best answer is built from best answers of smaller subproblems.</p>
+<div class="ex"><b>Real life:</b> Instead of recalculating a friend’s phone number every time, you write it in your contacts once and look it up afterwards.</div>
+<h2>Fibonacci series</h2>
+<p>F(0) = 0, F(1) = 1, and F(i) = F(i−1) + F(i−2).</p>
+<div class="box">
+<div class="row"><label>n = <span id="dpnv">6</span> <input type="range" id="dpn" min="2" max="7" value="6"></label></div>
+<h3>Plain recursion: repeated calls are filled black</h3>
+<div id="dptree"></div>
+<p id="dpcnt"></p>
+<h3>Dynamic programming: table filled once</h3>
+<div class="row"><button class="b" id="dpnx">Fill next cell</button><button class="b o" id="dprs">Reset</button></div>
+<div class="cells" id="dptab"></div>
+<p id="dpcap" class="mut"></p>
+</div>
+<h3>Pseudocode</h3><div class="pc" data-k="dp"></div>
+<h2>Recursion vs dynamic programming</h2>
+<div class="scroll"><table><tr><th></th><th>Recursion</th><th>Dynamic programming</th></tr>
+<tr><td>Direction</td><td>Top-down: starts from F(n) and goes down</td><td>Bottom-up: starts from F(0) and goes up (or top-down with memoization)</td></tr>
+<tr><td>Repeated subproblems</td><td>Solved again and again</td><td>Solved once, stored in a table</td></tr>
+<tr><td>Fibonacci time</td><td>Exponential, about 1.6ⁿ</td><td>Θ(n)</td></tr>
+<tr><td>Extra memory</td><td>Call stack</td><td>Table (Fibonacci can keep only the last two values)</td></tr></table></div>
+<h2>More examples</h2>
+<p>Real life: paying an amount with the fewest coins when the coin values are unusual. Each smaller amount is solved once and reused.</p>
+<div id='dpx'></div>
+<h3>Pseudocode</h3><div class='pc' data-k='dp2'></div>
+</section>
+
+<section id="gr">
+<h2>Greedy algorithm approach</h2>
+<p>At every step, pick the choice that looks best right now, never go back, and hope the local choices give a global optimum. It is correct only for problems that have the properties listed below.</p>
+<div class="ex"><b>Real life:</b> You have 10 hours before a deadline and several assignments. To finish the most assignments, always do the shortest remaining one first.</div>
+<h2>Maximum number of tasks</h2>
+<p>Given the completion time of each task and a total time limit, find the maximum number of tasks that can be completed. Sort ascending, then take tasks while they still fit.</p>
+<div class="box">
+<div class="row"><label>Times <input type="text" id="grt" value="4,2,5,1,3,2"></label><label>Limit <input type="number" id="grl" value="10" min="1" style="width:70px"></label><button class="b o" id="grset">Set</button><button class="b" id="grnx">Next</button></div>
+<div class="cells" id="grc"></div>
+<div class="tl" id="grtl"></div>
+<p id="grcap"></p>
+</div>
+<p>Why it is correct: any set of k tasks that fits can be swapped task by task for the k shortest tasks without increasing the total time. So no other choice can finish more tasks.</p>
+<h3>Pseudocode</h3><div class="pc" data-k="gr"></div>
+<h2>Motivations for the greedy approach</h2>
+<ul><li>Simple to design and to code.</li><li>Fast, usually one sort plus one pass, Θ(n lg n).</li><li>Needs little memory.</li><li>Gives exact optimal answers for many problems (activity selection, Huffman coding, minimum spanning trees).</li></ul>
+<h2>Characteristics of a greedy algorithm</h2>
+<ul><li><b>Greedy-choice property:</b> a locally best choice can be part of some globally optimal solution.</li><li><b>Optimal substructure:</b> after making the choice, the remaining problem is a smaller problem of the same kind.</li><li>Choices are made once and never reconsidered.</li><li>Candidates are usually examined in a sorted order.</li></ul>
+<h2>Greedy vs dynamic programming</h2>
+<div class="scroll"><table><tr><th></th><th>Greedy</th><th>Dynamic programming</th></tr>
+<tr><td>Decision</td><td>One choice per step, made at once</td><td>Considers all choices of subproblems, then picks the best</td></tr>
+<tr><td>Backtracking</td><td>Never</td><td>Table lets it compare earlier results</td></tr>
+<tr><td>Optimality</td><td>Only if greedy-choice property holds</td><td>Always optimal when optimal substructure holds</td></tr>
+<tr><td>Speed and memory</td><td>Faster, less memory</td><td>Slower, needs a table</td></tr>
+<tr><td>Example</td><td>Shortest task first</td><td>Fibonacci table, 0/1 knapsack</td></tr></table></div>
+<h2>More examples</h2>
+<p>Making change shows both when greedy works and when it fails. Activity selection is a classic problem where greedy is always optimal.</p>
+<div id='grx'></div>
+<h3>Pseudocode</h3><div class='pc' data-k='gr2'></div>
+</section>
+
+<section id="rz">
+<h2>Randomized approach</h2>
+<p>The algorithm uses random choices, so its running time or result depends on chance. We study the <b>expected</b> (average) behaviour.</p>
+<div class="ex"><b>Example:</b> A company gives one coupon, chosen at random from n different coupons, with every pair of jeans. Collecting all n different coupons gives free jeans. How many jeans do you expect to buy?</div>
+<div class="box">
+<div class="row"><label>n = <span id="rzv">6</span> <input type="range" id="rzn" min="3" max="12" value="6"></label><button class="b" id="rzb">Buy one pair</button><button class="b o" id="rzall">Buy until all collected</button><button class="b o" id="rzrs">Reset</button></div>
+<div class="cells" id="rzg"></div>
+<p id="rzcap"></p>
+<div class="row"><button class="b o" id="rzavg">Simulate 2000 times</button><span id="rzres"></span></div>
+</div>
+<h3>Expected number of pairs</h3>
+<p>If you already hold i different coupons, a new pair gives a new coupon with probability (n−i)/n. The expected wait for that is n/(n−i) pairs. Adding over i = 0 to n−1:</p>
+<p><b>E = n/n + n/(n−1) + … + n/1 = n · (1 + 1/2 + … + 1/n) = n · H<sub>n</sub> ≈ n ln n</b></p>
+<div class="scroll"><table><tr><th>n</th><th>Expected pairs (n · Hₙ)</th></tr><tr><td>5</td><td>11.4</td></tr><tr><td>10</td><td>29.3</td></tr><tr><td>50</td><td>224.5</td></tr><tr><td>100</td><td>518.7</td></tr></table></div>
+<p>The last coupons are the hardest: the final one alone needs n pairs on average.</p>
+<h3>Pseudocode</h3><div class="pc" data-k="rz"></div>
+<h2>More examples</h2>
+<p>Random choices are also used to estimate quantities that are hard to compute directly (Monte Carlo methods).</p>
+<div id='rzx'></div>
+<h3>Pseudocode</h3><div class='pc' data-k='rz2'></div>
+</section>
+
+<section id="py">
+<h2>Python code</h2>
+<div id="pycode"></div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const secs=[["bf","Brute force"],["dc","Divide and conquer"],["dp","Dynamic programming"],["gr","Greedy"],["rz","Randomized"],["py","Python code"]];
+const nav=$("nav");
+function show(id){secs.forEach(([k])=>{$(k).classList.toggle("on",k===id);nav.querySelector('[data-k="'+k+'"]').setAttribute("aria-selected",k===id)});window.scrollTo(0,0)}
+secs.forEach(([k,t])=>{const b=document.createElement("button");b.textContent=t;b.dataset.k=k;b.setAttribute("role","tab");b.onclick=()=>{try{location.hash=k}catch(e){}show(k)};nav.appendChild(b)});
+
+/* CLRS-style pseudocode */
+const PC={
+bf2:[['NAIVE-STRING-MATCHER(T, P)','n = T.length','m = P.length','for s = 0 to n − m','    if P[1 : m] == T[s + 1 : s + m]','        report the shift s']],
+dc2:[['BINARY-SEARCH(A, x)       // A[1 : n] is sorted','low = 1','high = A.length','while low ≤ high','    mid = ⌊(low + high)/2⌋','    if A[mid] == x','        return mid','    elseif A[mid] < x','        low = mid + 1','    else high = mid − 1','return NIL']],
+dp2:[['COIN-CHANGE(d, k, V)      // d[1 : k] are coin values','let C[0 : V] be a new array','C[0] = 0','for v = 1 to V','    C[v] = ∞','    for i = 1 to k','        if d[i] ≤ v and C[v − d[i]] + 1 < C[v]','            C[v] = C[v − d[i]] + 1','return C[V]']],
+gr2:[['GREEDY-COINS(d, k, V)     // d[1 : k] in decreasing order','count = 0','for i = 1 to k','    while V ≥ d[i]','        V = V − d[i]','        count = count + 1','return count'],['GREEDY-ACTIVITY-SELECTOR(s, f, n)   // sorted by finish time f','A = {a1}','k = 1','for m = 2 to n','    if s[m] ≥ f[k]','        A = A ∪ {am}','        k = m','return A']],
+rz2:[['ESTIMATE-PI(N)       // RANDOM-REAL(0, 1) gives a random number in [0, 1]','inside = 0','for i = 1 to N','    x = RANDOM-REAL(0, 1)','    y = RANDOM-REAL(0, 1)','    if x² + y² ≤ 1','        inside = inside + 1','return 4 · inside / N']],
+bf:[["BRUTE-FORCE-LOCK(secret)","for code = 0 to 999","    if code == secret","        return code"],["LINEAR-SEARCH(A, x)","for i = 1 to A.length","    if A[i] == x","        return i","return NIL"],["PAIR-SUM(A, t)","for i = 1 to A.length − 1","    for j = i + 1 to A.length","        if A[i] + A[j] == t","            return (i, j)","return NIL"]],
+ms:[["MERGE-SORT(A, p, r)","if p ≥ r                      // zero or one element","    return","q = ⌊(p + r)/2⌋               // divide","MERGE-SORT(A, p, q)           // conquer","MERGE-SORT(A, q + 1, r)       // conquer","MERGE(A, p, q, r)             // combine"],
+["MERGE(A, p, q, r)","nL = q − p + 1","nR = r − q","let L[0 : nL − 1] and R[0 : nR − 1] be new arrays","for i = 0 to nL − 1","    L[i] = A[p + i]","for j = 0 to nR − 1","    R[j] = A[q + j + 1]","i = 0; j = 0; k = p","while i < nL and j < nR","    if L[i] ≤ R[j]","        A[k] = L[i]; i = i + 1","    else A[k] = R[j]; j = j + 1","    k = k + 1","while i < nL","    A[k] = L[i]; i = i + 1; k = k + 1","while j < nR","    A[k] = R[j]; j = j + 1; k = k + 1"]],
+dp:[["FIB(n)           // recursion, exponential time","if n ≤ 1","    return n","return FIB(n − 1) + FIB(n − 2)"],["DP-FIB(n)        // bottom-up, Θ(n) time","let F[0 : n] be a new array","F[0] = 0","F[1] = 1","for i = 2 to n","    F[i] = F[i − 1] + F[i − 2]","return F[n]"]],
+gr:[["MAX-TASKS(A, T)       // A[1 : n] holds completion times","sort A into increasing order","count = 0","total = 0","for i = 1 to A.length","    if total + A[i] ≤ T","        total = total + A[i]","        count = count + 1","    else break","return count"]],
+rz:[["COUPON-COLLECTOR(n)","let have[1 : n] be a new array, all FALSE","distinct = 0","pairs = 0","while distinct < n","    c = RANDOM(1, n)","    pairs = pairs + 1","    if have[c] == FALSE","        have[c] = TRUE","        distinct = distinct + 1","return pairs"]]};
+document.querySelectorAll(".pc").forEach(d=>{const k=d.dataset.k;(PC[k]||[]).forEach(b=>{const p=document.createElement("pre");p.innerHTML=b.map((l,i)=>(i?'<span class="n">'+i+'</span>':'<span class="n"></span><b>')+esc(l)+(i?'':'</b>')).join("\n");d.appendChild(p)})});
+
+/* Brute force */
+let bft=null;
+function bfdraw(g,done){const s=String(g).padStart(3,"0");[0,1,2].forEach(i=>$("d"+i).textContent=s[i]);$("bfbar").style.width=(g/9.99)+"%";$("bfmsg").textContent=done?"Opened. Code "+s+" found after "+(g+1)+" attempts.":"Attempts: "+(g+1)+", trying "+s}
+function bfstop(){clearInterval(bft);bft=null;$("bfgo").textContent="Run"}
+$("bfrs").onclick=()=>{bfstop();[0,1,2].forEach(i=>$("d"+i).textContent="0");$("bfbar").style.width="0";$("bfmsg").textContent="Attempts: 0"};
+$("bfgo").onclick=()=>{if(bft){bfstop();return}
+const sec=Math.max(0,Math.min(999,+$("bfs").value||0));let g=0;$("bfgo").textContent="Pause";
+bft=setInterval(()=>{bfdraw(g,g===sec);if(g===sec){bfstop();return}g++},6)};
+
+/* Brute force examples */
+function stepper(title,desc,steps,draw,ms){
+const d=document.createElement('div');d.className='box';
+d.innerHTML=`<h3 style='margin-top:0'>${title}</h3><p class='mut'>${desc}</p><div class='row'><button class='b'>Next</button><button class='b o'>Play</button><button class='b o'>Reset</button></div><div class='v'></div><p class='cap'></p>`;
+$(stepper.h||'exv').appendChild(d);
+const [nx,pl,rs]=d.querySelectorAll('button'),v=d.querySelector('.v'),cap=d.querySelector('.cap');
+let i=-1,t=null;
+const stop=()=>{clearInterval(t);t=null;pl.textContent='Play'};
+const show=()=>{const r=draw(i);v.innerHTML=r[0];cap.textContent=r[1];nx.disabled=i>=steps-1;if(i>=steps-1)stop()};
+const go=()=>{if(i<steps-1){i++;show()}};
+nx.onclick=go;
+pl.onclick=()=>{if(t){stop();return}if(i>=steps-1)i=-1;pl.textContent='Pause';t=setInterval(go,ms||700)};
+rs.onclick=()=>{stop();i=-1;show()};
+show()}
+const cell=(txt,k)=>`<span class='c ${k||''}'>${txt}</span>`;
+{const N=['Anil','Divya','Farah','Kiran','Mohan','Sara','Tina'],x='Mohan',f=N.indexOf(x);
+stepper('Linear search: contact list','Find '+x+' in an unsorted list by checking every name from the first. Crossed-out names have been checked.',f+1,i=>[
+`<div class='cells'>${N.map((n,k)=>cell(n,k<i?'x':k==i?'f':'')).join('')}</div>`,
+i<0?'Nothing checked yet.':i==f?`Position ${i+1}: ${N[i]} matches. Found after ${i+1} checks.`:`Position ${i+1}: ${N[i]} is not ${x}. Move to the next.`])}
+{const A=[50,20,100,10,200,500],T=120,P=[];
+o:for(let a=0;a<A.length;a++)for(let b=a+1;b<A.length;b++){P.push([a,b]);if(A[a]+A[b]==T)break o}
+stepper('Pair sum: notes in a wallet','Find two notes that add up to '+T+' by trying every pair. The pair being tried is filled.',P.length,i=>{const [a,b]=i<0?[-1,-1]:P[i];return[`<div class='cells'>${A.map((n,k)=>cell(n,k==a||k==b?'f':'')).join('')}</div>`,i<0?'Pairs checked: 0.':`Pair ${i+1}: ${A[a]} + ${A[b]} = ${A[a]+A[b]}${A[a]+A[b]==T?'. Equals '+T+', found.':'. Not '+T+'.'}`]})}
+{const I=[30,45,20,60,10],T=100,M=[],S=m=>I.reduce((s,v,k)=>s+((m>>k)&1?v:0),0);
+for(let m=0;m<32;m++){M.push(m);if(S(m)==T)break}
+stepper('Subset sum: shopping budget','Prices of 5 items. Find the items that cost exactly '+T+' by trying all 2⁵ = 32 subsets in binary-counting order. Filled items are in the basket.',M.length,i=>{const m=i<0?-1:M[i];return[`<div class='cells'>${I.map((v,k)=>cell(v,m>=0&&((m>>k)&1)?'f':'d')).join('')}</div>`,m<0?'Subsets checked: 0.':`Subset ${i+1}, pattern ${I.map((_,k)=>(m>>k)&1).join('')} (1 = in basket): total = ${S(m)}${S(m)==T?'. Equals the budget, found.':'.'}`]},250)}
+{const Q=[[40,50],[270,30],[290,150],[60,160]],L='ABCD',D=(a,b)=>Math.hypot(Q[a][0]-Q[b][0],Q[a][1]-Q[b][1])/10;
+const R=[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]].map(r=>[0,...r,0]),len=r=>r.slice(1).reduce((s,c,k)=>s+D(r[k],c),0),nm=r=>r.map(c=>L[c]).join(' → ');
+const best=n=>{let b=0;for(let k=1;k<=n;k++)if(len(R[k])<len(R[b]))b=k;return b};
+stepper('Shortest route: delivery to 4 cities','Start at A, visit B, C and D once each, and return to A. Try all 3! = 6 orders. Lengths are in arbitrary units.',7,i=>{
+const b=i<0?-1:best(Math.min(i,5)),r=i<0?null:(i==6?R[b]:R[i]);
+const svg=`<svg viewBox='0 0 320 200' style='width:100%;max-width:360px'>${r?`<polyline points='${r.map(c=>Q[c].join(',')).join(' ')}' fill='none' stroke='currentColor' stroke-width='${i==6?4:2}'/>`:''}${Q.map((p,c)=>`<circle cx='${p[0]}' cy='${p[1]}' r='14' fill='currentColor'/><text x='${p[0]}' y='${p[1]+5}' text-anchor='middle' style='fill:var(--bg);font:bold 14px sans-serif'>${L[c]}</text>`).join('')}</svg>`;
+return[svg,i<0?'6 routes to check.':i<6?`Route ${i+1} of 6: ${nm(r)}, length ${len(r).toFixed(1)}. Shortest so far: ${nm(R[b])}, ${len(R[b]).toFixed(1)}.`:`All 6 routes checked. Shortest: ${nm(r)}, length ${len(r).toFixed(1)}.`]})}
+
+/* Merge sort */
+let ms=[],mi=0;
+function msStates(a){let s=[[a.slice()]],g=s[0];while(g.some(x=>x.length>1)){g=g.flatMap(x=>{if(x.length<2)return[x];const m=Math.ceil(x.length/2);return[x.slice(0,m),x.slice(m)]});s.push(g)}
+const out=s.map((g,i)=>({g,t:i?"Divide: split each group into two halves.":"Original array."}));
+for(let i=s.length-2;i>=0;i--)out.push({g:s[i].map(x=>x.slice().sort((p,q)=>p-q)),t:i?"Merge: combine neighbouring sorted groups.":"Merge: final merge gives the sorted array."});return out}
+function msdraw(){const st=ms[mi];$("msg").innerHTML=st.g.map(x=>'<div class="grp">'+x.map(v=>'<span class="c">'+v+'</span>').join("")+'</div>').join("");$("mscap").textContent="Step "+(mi+1)+" of "+ms.length+". "+st.t;$("msp").disabled=mi==0;$("msn").disabled=mi==ms.length-1}
+function msset(){let a=$("msin").value.split(",").map(x=>parseInt(x)).filter(x=>!isNaN(x)).slice(0,10);if(!a.length)a=[38,27,43,3,9,82,10];ms=msStates(a);mi=0;msdraw()}
+$("msset").onclick=msset;$("msn").onclick=()=>{mi++;msdraw()};$("msp").onclick=()=>{mi--;msdraw()};msset();
+
+/* Dynamic programming */
+const calls=n=>n<2?1:1+calls(n-1)+calls(n-2);
+let dpf=2;
+function dptree(){const n=+$("dpn").value,seen=new Set(),L=[];(function r(k,d){const rep=seen.has(k);seen.add(k);L.push('<div class="node" style="padding-left:'+d*16+'px"><span class="'+(rep?"r":"")+'">F('+k+')</span></div>');if(k>1){r(k-1,d+1);r(k-2,d+1)}})(n,0);
+$("dptree").innerHTML=L.join("");$("dpcnt").textContent="Recursive calls: "+calls(n)+". Distinct subproblems: "+(n+1)+". Table cells computed: "+(n+1)+"."}
+function dptab(){const n=+$("dpn").value,F=[0,1];for(let i=2;i<=n;i++)F[i]=F[i-1]+F[i-2];
+let h="";for(let i=0;i<=n;i++){const done=i<dpf;h+='<div style="text-align:center"><div class="c '+(done?"f":"d")+'">'+(done?F[i]:"?")+'</div><div class="mut" style="font-size:12px">F('+i+')</div></div>'}
+$("dptab").innerHTML=h;$("dpcap").textContent=dpf>n?"Done. F("+n+") = "+F[n]+".":dpf<2?"":"Next: F("+dpf+") = F("+(dpf-1)+") + F("+(dpf-2)+") = "+F[dpf-1]+" + "+F[dpf-2]+" = "+F[dpf];$("dpnx").disabled=dpf>n}
+function dpall(){$("dpnv").textContent=$("dpn").value;dpf=2;dptree();dptab()}
+$("dpn").oninput=dpall;$("dprs").onclick=dpall;$("dpnx").onclick=()=>{dpf++;dptab()};dpall();
+$("dpf2")&&0;dpf=2;dptab();
+
+/* Greedy */
+let gs=[],gl=10,gi=0,gt=0,gch=[],gdone=false;
+function grset(){gs=$("grt").value.split(",").map(x=>parseInt(x)).filter(x=>x>0).slice(0,10).sort((a,b)=>a-b);gl=Math.max(1,+$("grl").value||10);gi=0;gt=0;gch=[];gdone=false;grdraw()}
+function grdraw(){$("grc").innerHTML=gs.map((v,i)=>'<span class="c '+(i<gch.length?"f":i==gi&&!gdone?"":(gdone&&i>=gi?"x":"d"))+'">'+v+'</span>').join("");
+$("grtl").innerHTML=gch.map(v=>'<span style="width:'+(v/gl*100)+'%">'+v+'</span>').join("");
+$("grcap").textContent=gdone?"Stop. Tasks completed: "+gch.length+", time used: "+gt+" of "+gl+".":"Sorted: "+gs.join(", ")+". Time used: "+gt+" of "+gl+". Tasks chosen: "+gch.length+".";$("grnx").disabled=gdone}
+$("grset").onclick=grset;
+$("grnx").onclick=()=>{if(gi>=gs.length){gdone=true}else if(gt+gs[gi]<=gl){gt+=gs[gi];gch.push(gs[gi]);gi++;if(gi>=gs.length)gdone=true}else{gdone=true}grdraw();if(gdone&&gi<gs.length)$("grcap").textContent+=" Next task ("+gs[gi]+") does not fit: "+gt+" + "+gs[gi]+" > "+gl+"."};
+grset();
+
+/* Randomized */
+let rc=[],rj=0;
+const rn=()=>+$("rzn").value;
+function rzdraw(){const n=rn(),have=rc.filter(x=>x>0).length;$("rzg").innerHTML=rc.map((x,i)=>'<span class="c '+(x?"f":"d")+'" style="flex-direction:column;width:46px;height:52px;line-height:1.2"><span>#'+(i+1)+'</span><span style="font-size:11px">×'+x+'</span></span>').join("");
+$("rzcap").textContent="Pairs bought: "+rj+". Different coupons: "+have+" of "+n+(have==n?". Free jeans.":".")}
+function rzreset(){$("rzv").textContent=rn();rc=Array(rn()).fill(0);rj=0;rzdraw()}
+function buy(){if(rc.every(x=>x>0))return;rc[Math.floor(Math.random()*rc.length)]++;rj++}
+$("rzn").oninput=rzreset;$("rzrs").onclick=rzreset;$("rzb").onclick=()=>{buy();rzdraw()};
+$("rzall").onclick=()=>{while(!rc.every(x=>x>0))buy();rzdraw()};
+$("rzavg").onclick=()=>{const n=rn();let tot=0;for(let t=0;t<2000;t++){const h=new Array(n).fill(false);let d=0,p=0;while(d<n){const c=Math.floor(Math.random()*n);p++;if(!h[c]){h[c]=true;d++}}tot+=p}
+let H=0;for(let i=1;i<=n;i++)H+=1/i;$("rzres").textContent="Average: "+(tot/2000).toFixed(2)+" pairs. Formula n·Hₙ = "+(n*H).toFixed(2)};
+rzreset();
+
+/* More examples */
+stepper.h='bfx';
+{const T='ABRACADABRA',P='ABRA',S=T.length-P.length+1,cmp=s=>{let k=0;while(k<P.length&&T[s+k]==P[k])k++;return k};
+const sp=`<span class='c' style='visibility:hidden'></span>`;
+stepper('String matching: finding a word in a text','Slide the pattern over the text one place at a time and compare letter by letter. Filled letters matched, the crossed letter did not.',S,i=>{
+const k=i<0?0:cmp(i),f=[];for(let s=0;s<=i;s++)if(cmp(s)==P.length)f.push(s);
+return[`<div style='overflow-x:auto'><div class='cells' style='flex-wrap:nowrap'>${[...T].map(c=>cell(c)).join('')}</div><div class='cells' style='flex-wrap:nowrap'>${sp.repeat(Math.max(i,0))}${[...P].map((c,j)=>cell(c,i<0?'d':j<k?'f':j==k?'x':'d')).join('')}</div></div>`,
+i<0?`Find ${P} in ${T}. There are ${S} places to try.`:`Shift ${i}: ${k==P.length?'all '+k+' letters match':k+' letter(s) match, then a mismatch'}. Found at shift: ${f.join(', ')||'none yet'}.`]})}
+stepper.h='dcx';
+{const A=[3,8,12,17,21,25,30,34,41,47,52,58,63,70,76],x=47,St=[];let lo=0,hi=A.length-1;
+while(lo<=hi){const mid=(lo+hi)>>1;St.push([lo,hi,mid]);if(A[mid]==x)break;if(A[mid]<x)lo=mid+1;else hi=mid-1}
+stepper('Binary search: guessing in a sorted list','Find '+x+' in a sorted list. Look at the middle, then discard the half that cannot contain it (crossed out). Real life: finding a word in a dictionary.',St.length,i=>{const [l,h,m]=i<0?[0,A.length-1,-1]:St[i];const v=A[m],nl=v<x?m+1:l,nh=v>x?m-1:h;
+return[`<div class='scroll'><div class='cells' style='flex-wrap:nowrap'>${A.map((u,k)=>cell(u,i<0?'':k==m?'f':(k<nl||k>nh)?'x':'')).join('')}</div></div>`,
+i<0?'15 sorted numbers. Linear search needs up to 15 checks.':`Step ${i+1}: middle is ${v}. ${v==x?'Equal to '+x+', found in '+(i+1)+' checks.':v<x?v+' is less than '+x+', so discard the left half.':v+' is greater than '+x+', so discard the right half.'}`]})}
+stepper.h='dpx';
+{const C=[1,5,6,9],V=11,dp=[0];for(let a=1;a<=V;a++)dp[a]=Math.min(...C.filter(c=>c<=a).map(c=>dp[a-c]+1));
+stepper('Coin change: fewest coins','Coins '+C.join(', ')+'. Find the fewest coins that make '+V+'. The table stores the answer for every smaller amount.',V+1,i=>[
+`<div class='scroll'><div class='cells' style='flex-wrap:nowrap'>${dp.map((v,a)=>`<div style='text-align:center'>${cell(a<=i?v:'?',a<=i?'f':'d')}<div class='mut' style='font-size:12px'>${a}</div></div>`).join('')}</div></div>`,
+i<0?'Table cell = fewest coins for that amount.':i==0?'dp[0] = 0: no coins are needed for amount 0.':`dp[${i}] = smallest of ${C.filter(c=>c<=i).map(c=>'dp['+(i-c)+'] + 1 = '+(dp[i-c]+1)).join(', ')}, so ${dp[i]} coin(s).${i==V?' Answer: 2 coins (5 + 6).':''}`])}
+stepper.h='grx';
+const gc=(title,desc,C,V,note)=>{const P=[];let r=V;for(const c of C)while(r>=c){P.push([c,r]);r-=c}
+stepper(title,desc,P.length+1,i=>[`<div class='cells'>${P.map((p,k)=>k<=i?cell(p[0],'f'):'').join('')}</div>`,
+i<0?`Make ${V} with the fewest coins. Rule: always take the largest coin that fits.`:i<P.length?`Remaining ${P[i][1]}: largest coin that fits is ${P[i][0]}. Remaining becomes ${P[i][1]-P[i][0]}.`:`Done: ${P.length} coins. ${note}`])};
+gc('Making change: greedy works','Indian denominations 1, 2, 5, 10, 20, 50, 100. Make 87.',[100,50,20,10,5,2,1],87,'Greedy is optimal for this coin system.');
+gc('Making change: greedy fails','Coins 1, 5, 6, 9. Make 11.',[9,6,5,1],11,'But 5 + 6 uses only 2 coins. Greedy is not always optimal here; dynamic programming finds the best answer.');
+{const Ac=[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11],[8,12],[2,14],[12,16]];
+const st=i=>{let L=0;return Ac.map((a,k)=>{if(k>i)return 0;if(a[0]>=L){L=a[1];return 1}return 2})};
+stepper('Activity selection: one meeting room','11 meetings (start, finish), sorted by finish time. Accept a meeting only if it starts at or after the last accepted one ends. Filled = accepted, faint = rejected, thick outline = being checked.',Ac.length,i=>{const q=i<0?Ac.map(()=>0):st(i),n=q.filter(x=>x==1).length;
+return[`<svg viewBox='0 0 340 ${Ac.length*20+6}' style='width:100%;max-width:520px'>${Ac.map((a,k)=>`<text x='0' y='${k*20+15}' style='fill:currentColor;font:11px sans-serif'>a${k+1}</text><rect x='${30+a[0]*18}' y='${k*20+4}' width='${(a[1]-a[0])*18}' height='14' fill='currentColor' fill-opacity='${q[k]==1?1:0}' stroke='currentColor' stroke-width='${k==i?3:1}' stroke-opacity='${q[k]==2?.3:1}'/>`).join('')}</svg>`,
+i<0?'Meetings are already sorted by finish time.':`a${i+1} (${Ac[i][0]} to ${Ac[i][1]}): ${q[i]==1?'starts after the last accepted meeting ends, accepted.':'overlaps an accepted meeting, rejected.'} Accepted so far: ${n}.${i==Ac.length-1?' Answer: 4 meetings (a1, a4, a8, a11).':''}`]})}
+{const b=document.createElement('div');b.className='box';
+b.innerHTML=`<h3 style='margin-top:0'>Estimating π with random points</h3><p class='mut'>Throw darts at random onto a square of side 1. The fraction landing inside the quarter circle is π/4, so π ≈ 4 × inside / total.</p><div class='row'><button class='b'>Add 100 points</button><button class='b o'>Add 2000 points</button><button class='b o'>Reset</button></div><canvas width='240' height='240' style='border:1px solid #111;max-width:100%'></canvas><p></p>`;
+$('rzx').appendChild(b);
+const [b1,b2,b3]=b.querySelectorAll('button'),cv=b.querySelector('canvas'),g=cv.getContext('2d'),out=b.querySelector('p:last-child');
+let n=0,k=0;
+const base=()=>{g.clearRect(0,0,240,240);g.strokeStyle='#111';g.beginPath();g.arc(0,240,240,-Math.PI/2,0);g.stroke()};
+const add=m=>{for(let j=0;j<m;j++){const x=Math.random(),y=Math.random(),ins=x*x+y*y<=1;n++;if(ins)k++;g.fillStyle=ins?'#111':'#bbb';g.fillRect(x*240,240-y*240,2,2)}out.textContent=`Points: ${n}. Inside: ${k}. Estimate of π: ${(4*k/n).toFixed(4)} (true value 3.1416).`};
+const rs=()=>{n=k=0;base();out.textContent='No points yet.'};
+b1.onclick=()=>add(100);b2.onclick=()=>add(2000);b3.onclick=rs;rs()}
+{const b=document.createElement('div');b.className='box';
+b.innerHTML=`<h3 style='margin-top:0'>Birthday problem</h3><p class='mut'>In a class of n students, what is the chance that at least two share a birthday?</p><div class='row'><label>n = <span>23</span> <input type='range' min='2' max='60' value='23'></label><button class='b o'>Simulate 2000 classes</button></div><div class='bar'><i style='width:0'></i></div><p class='o1'></p><p class='o2'></p>`;
+$('rzx').appendChild(b);
+const r=b.querySelector('input'),sp=b.querySelector('span'),bar=b.querySelector('i'),o1=b.querySelector('.o1'),o2=b.querySelector('.o2');
+const P=n=>{let q=1;for(let i=0;i<n;i++)q*=(365-i)/365;return 1-q};
+const up=()=>{const n=+r.value,p=P(n);sp.textContent=n;bar.style.width=p*100+'%';o1.textContent=`Exact probability (formula): ${(p*100).toFixed(1)}%.`;o2.textContent=''};
+r.oninput=up;b.querySelector('button').onclick=()=>{const n=+r.value;let c=0;for(let t=0;t<2000;t++){const s=new Set();for(let i=0;i<n;i++)s.add(Math.floor(Math.random()*365));if(s.size<n)c++}o2.textContent=`Simulation of 2000 classes: ${(c/20).toFixed(1)}%.`};up()}
+
+/* Python code */
+const PY=[
+["Brute force: padlock",`def brute_force_lock(secret):
+    for code in range(1000):          # 000 to 999
+        if code == secret:
+            return code, code + 1     # code and number of attempts`],
+["Brute force: password guessing",`from itertools import product
+
+def guess_password(target, chars="abcdefghijklmnopqrstuvwxyz"):
+    attempts = 0
+    for length in range(1, len(target) + 1):
+        for combo in product(chars, repeat=length):
+            attempts += 1
+            if "".join(combo) == target:
+                return target, attempts`],
+["Brute force: more examples",`from itertools import combinations, permutations
+
+def linear_search(A, x):
+    for i, value in enumerate(A):
+        if value == x:
+            return i
+    return None
+
+def pair_with_sum(A, target):
+    for i in range(len(A) - 1):
+        for j in range(i + 1, len(A)):
+            if A[i] + A[j] == target:
+                return i, j
+    return None
+
+def subset_with_sum(items, target):          # tries all 2^n subsets
+    for r in range(len(items) + 1):
+        for subset in combinations(items, r):
+            if sum(subset) == target:
+                return subset
+    return None
+
+def shortest_route(dist):                    # dist[i][j] = distance between cities
+    n = len(dist)
+    best, best_len = None, float("inf")
+    for order in permutations(range(1, n)):  # (n-1)! routes, start at city 0
+        route = (0,) + order + (0,)
+        length = sum(dist[route[k]][route[k + 1]] for k in range(n))
+        if length < best_len:
+            best, best_len = route, length
+    return best, best_len`],
+["Divide and conquer: merge sort",`def merge_sort(A, p, r):
+    if p >= r:
+        return
+    q = (p + r) // 2
+    merge_sort(A, p, q)
+    merge_sort(A, q + 1, r)
+    merge(A, p, q, r)
+
+def merge(A, p, q, r):
+    L = A[p:q + 1]
+    R = A[q + 1:r + 1]
+    i = j = 0
+    k = p
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]:
+            A[k] = L[i]; i += 1
+        else:
+            A[k] = R[j]; j += 1
+        k += 1
+    while i < len(L):
+        A[k] = L[i]; i += 1; k += 1
+    while j < len(R):
+        A[k] = R[j]; j += 1; k += 1
+
+data = [38, 27, 43, 3, 9, 82, 10]
+merge_sort(data, 0, len(data) - 1)
+print(data)`],
+["Dynamic programming: Fibonacci",`def fib_recursive(n):                 # exponential time
+    if n <= 1:
+        return n
+    return fib_recursive(n - 1) + fib_recursive(n - 2)
+
+def fib_memo(n, memo=None):           # top-down with memoization
+    if memo is None:
+        memo = {}
+    if n <= 1:
+        return n
+    if n not in memo:
+        memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    return memo[n]
+
+def fib_dp(n):                        # bottom-up table, O(n)
+    F = [0] * (n + 1)
+    if n >= 1:
+        F[1] = 1
+    for i in range(2, n + 1):
+        F[i] = F[i - 1] + F[i - 2]
+    return F[n]`],
+["Greedy: maximum number of tasks",`def max_tasks(times, limit):
+    count = 0
+    total = 0
+    for t in sorted(times):
+        if total + t <= limit:
+            total += t
+            count += 1
+        else:
+            break
+    return count
+
+print(max_tasks([4, 2, 5, 1, 3, 2], 10))   # 4`],
+["Randomized: coupon collector",`import random
+
+def coupon_collector(n):
+    have = [False] * n
+    distinct = 0
+    pairs = 0
+    while distinct < n:
+        c = random.randrange(n)
+        pairs += 1
+        if not have[c]:
+            have[c] = True
+            distinct += 1
+    return pairs
+
+def average_pairs(n, trials=2000):
+    return sum(coupon_collector(n) for _ in range(trials)) / trials
+
+n = 6
+expected = n * sum(1 / i for i in range(1, n + 1))
+print(average_pairs(n), expected)`],
+['More examples: string matching and binary search',`def naive_match(T, P):
+    n, m = len(T), len(P)
+    return [s for s in range(n - m + 1) if T[s:s + m] == P]
+
+def binary_search(A, x):                  # A must be sorted
+    low, high = 0, len(A) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if A[mid] == x:
+            return mid
+        elif A[mid] < x:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return None`],
+['More examples: coin change (greedy and dynamic programming)',`def greedy_coins(coins, amount):
+    picked = []
+    for c in sorted(coins, reverse=True):
+        while amount >= c:
+            amount -= c
+            picked.append(c)
+    return picked
+
+def coin_change_dp(coins, V):
+    INF = float('inf')
+    C = [0] + [INF] * V
+    for v in range(1, V + 1):
+        for c in coins:
+            if c <= v and C[v - c] + 1 < C[v]:
+                C[v] = C[v - c] + 1
+    return C[V]
+
+print(greedy_coins([1, 5, 6, 9], 11))     # [9, 1, 1]
+print(coin_change_dp([1, 5, 6, 9], 11))   # 2`],
+['More examples: activity selection',`def activity_selector(acts):               # acts = [(start, finish), ...]
+    acts = sorted(acts, key=lambda a: a[1])
+    chosen = [acts[0]]
+    for s, f in acts[1:]:
+        if s >= chosen[-1][1]:
+            chosen.append((s, f))
+    return chosen`],
+['More examples: Monte Carlo pi and birthday problem',`import random
+
+def estimate_pi(N):
+    inside = 0
+    for _ in range(N):
+        x, y = random.random(), random.random()
+        if x * x + y * y <= 1:
+            inside += 1
+    return 4 * inside / N
+
+def birthday_probability(n):
+    p_no_match = 1.0
+    for i in range(n):
+        p_no_match *= (365 - i) / 365
+    return 1 - p_no_match`]];
+$("pycode").innerHTML=PY.map(([t,c])=>'<h3>'+t+'</h3><pre>'+esc(c)+'<button class="b o cp">Copy</button></pre>').join("");
+document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>{const t=b.parentNode.firstChild.textContent;try{navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)}catch(e){}});
+
+let h0="bf";try{h0=location.hash.slice(1)}catch(e){}show(secs.some(s=>s[0]==h0)?h0:"bf");
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From libraries to NumPy</title>
+<meta name="claude:search" content="A step-by-step lesson for complete Python beginners on modules, libraries, import, math, random, datetime and NumPy. Picture diagrams, code explained line by line, run buttons and a quiz. Black and white, phone friendly.">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:#fff;color:#000;font:19px/1.5 Calibri,Carlito,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 16px 100px}
+h1{font-size:1.9rem;line-height:1.15;margin:8px 0 12px}
+button{font:inherit;color:#000;background:#fff;border:2px solid #000;padding:10px 16px;min-height:48px;cursor:pointer}
+button.on,button:active{background:#000;color:#fff}
+button:disabled{opacity:.3}
+:focus-visible{outline:3px solid #000;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.box{border:3px solid #000;padding:12px;margin:12px 0}
+.box b{display:block;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{border:1.5px solid #000;padding:4px 10px}
+.line{margin:14px 0}
+code{display:block;font:16px/1.5 Consolas,monospace;background:#000;color:#fff;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.line p{margin:4px 0 0}
+.out{font:18px/1.5 Consolas,monospace;border:2px dashed #000;padding:10px;white-space:pre-wrap;min-height:52px}
+.down{text-align:center;font-size:2rem;line-height:1}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #000;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<main id="main" aria-live="polite"></main>
+<footer><button id="back">Back</button><span id="count"></span><button id="next">Next</button></footer>
+<script>
+const $=id=>document.getElementById(id),main=$('main');
+const box=(name,tools)=>`<div class="box"><b>${name}</b><div class="chips">${tools.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
+const cells=a=>`<div class="chips">${a.map(n=>`<span>${n}</span>`).join('')}</div>`;
+const lines=l=>l.map(([c,m])=>`<div class="line"><code>${c}</code><p>${m}</p></div>`).join('');
+function add(html){const d=document.createElement('div');d.innerHTML=html;main.append(d);return d}
+// code explained line by line, then a Run button that shows the output
+function example(l,out){const d=add(lines(l)+'<div class="row"><button>Run this code</button></div><b>Output (what the computer shows)</b><div class="out"></div>');d.querySelector('button').onclick=()=>d.querySelector('.out').textContent=typeof out==='function'?out():out}
+function picker(items){const row=add('<p>Tap a tool to try it.</p><div class="row"></div>').lastChild,area=add('');
+items.forEach(([name,what,l,out])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{[...row.children].forEach(c=>c.className=c===b?'on':'');area.innerHTML="";const from=main.children.length;example(l,out);const ex=main.children[from];const p=document.createElement("p");p.textContent=what;area.append(p,ex)};row.append(b)});row.firstChild.click()}
+const rnd=n=>Math.floor(Math.random()*n);
+
+const steps=[
+['What is a module?',()=>{add('<p>Imagine you need to repair a chair. You do not make your own hammer first. You open a <b>toolbox</b> and take one out.</p><p>Programming is the same. Many jobs, such as finding a square root or picking a random number, have <b>already been written</b> by other people.</p><p>A <b>module</b> is a collection of that ready-made Python code, kept together under one name. Most modules are files ending in <b>.py</b>. Some, like math, are built into Python.</p><div class="box"><b>Without a module</b>You write all the steps yourself. It takes longer and you can make mistakes.</div><div class="box"><b>With a module</b>Someone has written and tested the steps. You use them in one line.</div>')}],
+['What is inside a module?',()=>{add('<p>A module can hold two main things you will use:</p><p><b>Functions</b> do a job. You give them something in brackets and they give an answer back.</p><p><b>Values</b> are facts stored with a name. They need no brackets.</p>'+box('Module: math',['sqrt( ) function','floor( ) function','ceil( ) function','pi value'])+'<p>To reach inside, write the <b>module name</b>, a <b>dot</b>, then the <b>tool name</b>.</p>');example([['import math','Open the math toolbox.'],['print(math.sqrt(9))','math is the toolbox. The dot means “look inside”. sqrt is the tool. 9 is what you give it.'],['print(math.pi)','pi is a stored value, so there are no brackets after it.']],'3.0\n3.141592653589793')}],
+['Make your own module',()=>{add('<p>A module is not magic. You can make one. You need <b>two files in the same folder</b>.</p><p><b>File 1: greet.py</b> (this is your module)</p>'+lines([['def hello(name):','Make a tool called hello. It needs a name.'],['    print("Hello", name)','The job of the tool: say hello to that name. The 4 spaces show this line belongs to the tool.']])+'<div class="down">↓ used by</div><p><b>File 2: main.py</b> (run this one)</p>');example([['import greet','Bring in your file greet.py. Do not type .py here.'],['greet.hello("Asha")','From greet, use the hello tool on the name Asha.']],'Hello Asha')}],
+['What is a library?',()=>{add('<p>A <b>library</b> is a collection of modules, like a <b>shelf full of toolboxes</b>.</p><div class="box"><b>Python’s standard library (comes with Python)</b>'+box('math',['numbers'])+box('random',['chance'])+box('datetime',['dates and times'])+'</div><p><b>Library</b> = shelf. <b>Module</b> = toolbox. <b>Function</b> = one tool.</p>')}],
+['What does import do?',()=>{add('<p>The toolbox stays on the shelf until you ask for it. <b>import</b> means “bring this toolbox into my program”.</p>'+box('On the shelf',['math'])+'<div class="down">↓</div><div class="box"><b>Your program</b><div id="prog">Empty. Python cannot use math yet.</div></div><div class="row"><button id="imp">import math</button></div>');
+$('imp').onclick=e=>{e.target.className='on';$('prog').innerHTML=box('math has arrived',['math.sqrt','math.floor','math.ceil'])+'Read <b style="display:inline">math.sqrt</b> as “the sqrt tool from the math toolbox”.'}}],
+['Your first program',()=>{add('<p>Read one line at a time, from top to bottom.</p>');example([['import math','Bring in the math toolbox.'],['answer = math.sqrt(25)','Use the sqrt tool on 25. Keep the result in a box named answer.'],['print(answer)','Show what is inside answer on the screen.']],'5.0')}],
+['The math module',()=>picker([
+['sqrt','Finds the square root.',[['import math','Bring in the toolbox.'],['print(math.sqrt(16))','Which number times itself makes 16? Show it.']],'4.0'],
+['floor','Rounds down.',[['import math','Bring in the toolbox.'],['print(math.floor(7.8))','Go down to the whole number below 7.8.']],'7'],
+['ceil','Rounds up.',[['import math','Bring in the toolbox.'],['print(math.ceil(7.2))','Go up to the whole number above 7.2.']],'8'],
+['factorial','Multiplies all whole numbers from 1 up to your number.',[['import math','Bring in the toolbox.'],['print(math.factorial(4))','Work out 1 × 2 × 3 × 4.']],'24']])],
+['The random module',()=>{add('<p>For anything left to chance. Run it again and the answer may change.</p>');picker([
+['randint','Picks a whole number, like rolling a die.',[['import random','Bring in the toolbox.'],['print(random.randint(1, 6))','Pick a number from 1 to 6.']],()=>1+rnd(6)],
+['choice','Picks one item from a list.',[['import random','Bring in the toolbox.'],['print(random.choice(["red", "blue", "green"]))','Pick one colour.']],()=>['red','blue','green'][rnd(3)]],
+['random','Makes a decimal from 0 up to (not including) 1.',[['import random','Bring in the toolbox.'],['print(random.random())','Make a random decimal.']],()=>Math.random()]])}],
+['The datetime module',()=>{add('<p>For dates and times. Inside it is a tool called <b>date</b>.</p>');picker([
+['today','Gives today’s date as year-month-day.',[['from datetime import date','From the datetime toolbox, take only date.'],['print(date.today())','Show today’s date.']],()=>{const t=new Date();return [t.getFullYear(),t.getMonth()+1,t.getDate()].map(n=>String(n).padStart(2,'0')).join('-')}],
+['year','Gives only the year.',[['from datetime import date','Take the date tool.'],['print(date.today().year)','Show just the year of today.']],()=>new Date().getFullYear()],
+['day name','Tells which weekday a date was or will be.',[['from datetime import date','Take the date tool.'],['d = date(2027, 1, 1)','Make the date 1 January 2027.'],['print(d.strftime("%A"))','%A means “the name of the day”.']],'Friday']])}],
+['Meet NumPy',()=>{add('<p><b>NumPy</b> is a library for working with <b>many numbers at once</b>.</p><p>Its main tool makes an <b>array</b>: a row of boxes, each holding a number.</p>'+cells([40,55,70])+'<p>It does not come with Python. Install it <b>once</b>, by typing this in the computer’s terminal (not inside your program):</p><code>pip install numpy</code><p>Then import it in your program:</p>'+lines([['import numpy as np','Bring in NumPy and give it the short nickname np.']]))}],
+['Your first NumPy program',()=>{add('<p>Three students scored 40, 55 and 70. Give everyone 5 extra marks.</p><b>Before</b>'+cells([40,55,70])+'<div class="down">↓ + 5</div><b>After</b>'+cells([45,60,75]));example([['import numpy as np','Bring in NumPy, nicknamed np.'],['marks = np.array([40, 55, 70])','Put the three marks into an array named marks.'],['new_marks = marks + 5','Add 5 to every box at once.'],['print(new_marks)','Show the result.']],'[45 60 75]')}],
+['More NumPy tools',()=>{add('<p>We use the same marks:</p>'+cells([40,55,70]));const start=[['import numpy as np','Bring in NumPy.'],['marks = np.array([40, 55, 70])','Make the array.']];picker([
+['mean','Finds the average.',[...start,['print(marks.mean())','(40 + 55 + 70) ÷ 3']],'55.0'],
+['max','Finds the biggest.',[...start,['print(marks.max())','Which mark is highest?']],'70'],
+['sum','Adds everything.',[...start,['print(marks.sum())','40 + 55 + 70']],'165'],
+['double','Multiplies every box by 2.',[...start,['print(marks * 2)','Each mark times 2.']],'[ 80 110 140]']])}],
+['Check yourself',()=>{[['What is a module?',['A toolbox of code','A computer'],0],['What does import do?',['Deletes code','Brings code into your program'],1],['marks is [40, 55, 70]. What is marks.max()?',['40','70'],1]].forEach(([q,o,r])=>{const d=add(`<p><b>${q}</b></p><div class="row"></div><p></p>`),row=d.children[1];o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{[...row.children].forEach(c=>c.className=c===b?'on':'');d.lastChild.textContent=i===r?'Correct.':'Not quite. Try the other one.'};row.append(b)})})}]
+];
+let n=0;
+function show(){main.innerHTML='';add(`<h1>${steps[n][0]}</h1>`);steps[n][1]();$('count').textContent=`${n+1} of ${steps.length}`;$('back').disabled=!n;$('next').textContent=n===steps.length-1?'Start again':'Next';scrollTo(0,0)}
+$('back').onclick=()=>{n--;show()};$('next').onclick=()=>{n=(n+1)%steps.length;show()};show();
+</script>
+</body>
+</html>

@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fibonacci Algorithm & Dynamic Programming Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            ink: '#111827',
+            cobalt: '#2563EB',
+            coral: '#EF4444',
+            marigold: '#F59E0B',
+            mint: '#10B981',
+            violet: '#7C3AED',
+            magenta: '#EC4899',
+            cyan: '#06B6D4',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Strict Neo-Brutalist sharp 0px edges, solid colors, and crisp hard shadows */
+    *, *::before, *::after {
+      border-radius: 0px !important;
+    }
+
+    body {
+      background-color: #FFFDF7;
+      color: #111827;
+    }
+
+    .brutal-card {
+      background-color: #FFFFFF;
+      border: 2px solid #111827;
+      box-shadow: 4px 4px 0px #111827;
+    }
+
+    .brutal-card-sm {
+      background-color: #FFFFFF;
+      border: 2px solid #111827;
+      box-shadow: 3px 3px 0px #111827;
+    }
+
+    .brutal-btn {
+      border: 2px solid #111827;
+      box-shadow: 3px 3px 0px #111827;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+
+    .brutal-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #111827;
+    }
+
+    .brutal-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111827;
+    }
+
+    .brutal-inset {
+      background-color: #F3F4F6;
+      border: 2px solid #111827;
+    }
+
+    /* Custom sharp range slider */
+    input[type="range"].brutal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      background: #E5E7EB;
+      border: 2px solid #111827;
+      cursor: pointer;
+    }
+
+    input[type="range"].brutal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 22px;
+      background: #2563EB;
+      border: 2px solid #111827;
+      cursor: pointer;
+    }
+
+    input[type="range"].brutal-slider::-moz-range-thumb {
+      width: 18px;
+      height: 22px;
+      background: #2563EB;
+      border: 2px solid #111827;
+      cursor: pointer;
+    }
+
+    /* Custom sharp scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F4F6;
+      border-left: 2px solid #111827;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #111827;
+    }
+
+    .node-transition {
+      transition: all 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-cream text-ink min-h-screen flex flex-col font-sans antialiased selection:bg-marigold selection:text-ink">
+
+  <!-- Top Navigation & Global Controls Header -->
+  <header class="sticky top-0 z-30 bg-white border-b-2 border-ink">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 bg-marigold border-2 border-ink shadow-[3px_3px_0px_#111827] flex items-center justify-center text-ink font-mono font-extrabold text-base">
+            F(n)
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-black uppercase tracking-tight text-ink">
+                Fibonacci DP & Recursion Visualizer
+              </h1>
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-mono font-bold bg-violet text-white border-2 border-ink">
+                SPACE-TIME TRADEOFF
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-gray-700 mt-0.5">
+              Compare Naive Recursion <span class="font-mono font-bold text-coral">O(2ⁿ)</span>, Memoized DP <span class="font-mono font-bold text-mint">O(n)</span>, and Iterative <span class="font-mono font-bold text-cyan">O(n)</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Control Bar -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        
+        <!-- N Input Slider + Numeric Stepper -->
+        <div class="flex items-center gap-2 bg-cream px-2.5 py-1.5 border-2 border-ink shadow-[3px_3px_0px_#111827]">
+          <span class="text-xs font-extrabold uppercase text-ink whitespace-nowrap">
+            N = <span id="nValueDisplay" class="font-mono text-cobalt text-sm">5</span>
+          </span>
+          <button id="btnNDec" aria-label="Decrease N" class="w-6 h-6 bg-white hover:bg-marigold border-2 border-ink font-mono font-bold text-xs flex items-center justify-center">
+            -
+          </button>
+          <input id="nSlider" type="range" min="0" max="8" value="5" class="brutal-slider w-20 sm:w-24" />
+          <button id="btnNInc" aria-label="Increase N" class="w-6 h-6 bg-white hover:bg-marigold border-2 border-ink font-mono font-bold text-xs flex items-center justify-center">
+            +
+          </button>
+        </div>
+
+        <!-- Playback Buttons -->
+        <div class="flex items-center gap-1.5">
+          <button id="btnReset" title="Reset to Step 0" class="brutal-btn px-2.5 py-1.5 bg-white hover:bg-gray-100 text-ink font-mono font-bold text-xs flex items-center gap-1">
+            <span>↺</span>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button id="btnStepBack" title="Step Backward (Left Arrow)" class="brutal-btn px-2.5 py-1.5 bg-marigold text-ink font-mono font-bold text-xs">
+            ◀ Step
+          </button>
+          <button id="btnPlayPause" class="brutal-btn px-3.5 py-1.5 bg-cobalt text-white font-mono font-extrabold text-xs uppercase flex items-center gap-1.5">
+            <span id="playPauseIcon">▶</span>
+            <span id="playPauseLabel">Play</span>
+          </button>
+          <button id="btnStepForward" title="Step Forward (Right Arrow)" class="brutal-btn px-2.5 py-1.5 bg-marigold text-ink font-mono font-bold text-xs">
+            Step ▶
+          </button>
+          <button id="btnComplete" title="Jump to Final Step" class="brutal-btn px-2.5 py-1.5 bg-mint text-ink font-mono font-bold text-xs">
+            End ⏭
+          </button>
+        </div>
+
+        <!-- Speed Selector Pills -->
+        <div class="flex items-center bg-white border-2 border-ink shadow-[3px_3px_0px_#111827] text-xs font-mono font-bold">
+          <span class="px-2 py-1.5 bg-gray-100 border-r-2 border-ink text-ink">SPD</span>
+          <button data-speed="0.5" class="speed-btn px-2 py-1.5 hover:bg-marigold border-r-2 border-ink transition">0.5x</button>
+          <button data-speed="1" class="speed-btn px-2 py-1.5 bg-cobalt text-white border-r-2 border-ink transition">1x</button>
+          <button data-speed="2" class="speed-btn px-2 py-1.5 hover:bg-marigold border-r-2 border-ink transition">2x</button>
+          <button data-speed="4" class="speed-btn px-2 py-1.5 hover:bg-marigold transition">4x</button>
+        </div>
+
+        <!-- Synced Comparison vs Single Focus Mode -->
+        <div class="flex items-center bg-white border-2 border-ink shadow-[3px_3px_0px_#111827] text-xs font-mono font-bold">
+          <button data-view="compare" class="view-tab px-2.5 py-1.5 bg-ink text-white border-r-2 border-ink">Compare All</button>
+          <button data-view="naive" class="view-tab px-2.5 py-1.5 hover:bg-coral hover:text-white border-r-2 border-ink">Naive</button>
+          <button data-view="memo" class="view-tab px-2.5 py-1.5 hover:bg-violet hover:text-white border-r-2 border-ink">Memo DP</button>
+          <button data-view="iter" class="view-tab px-2.5 py-1.5 hover:bg-cyan hover:text-ink">Iterative</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Timeline Scrubber & Live Narration Banner -->
+    <div class="bg-cream border-t-2 border-ink px-4 py-2">
+      <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-center gap-2.5">
+        <div class="flex items-center gap-3 flex-1">
+          <span class="text-xs font-mono font-extrabold bg-white px-2 py-1 border-2 border-ink whitespace-nowrap">
+            STEP <span id="stepCounter" class="text-cobalt">0 / 0</span>
+          </span>
+          <input id="timelineScrubber" type="range" min="0" max="1" value="0" class="brutal-slider w-full" />
+        </div>
+        <div id="globalNarrationBanner" class="px-3 py-1 bg-marigold border-2 border-ink font-mono text-xs font-bold text-ink truncate md:max-w-[560px]">
+          Press Play or Step ▶ to trace all 3 Fibonacci algorithms side-by-side!
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 space-y-5">
+
+    <!-- Top Row: Live Performance & Space-Time Tradeoff Metrics Cards -->
+    <section aria-label="Performance and Memory Metrics" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      
+      <!-- Card 1: Naive Recursive Metrics -->
+      <div class="brutal-card p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b-2 border-ink">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 bg-coral border-2 border-ink inline-block"></span>
+            <h2 class="text-xs font-black uppercase tracking-wider text-ink">1. Naive Recursion</h2>
+          </div>
+          <span class="text-[11px] font-mono font-bold px-2 py-0.5 bg-coral text-white border-2 border-ink">
+            Time O(2ⁿ) • Stack O(n)
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="brutal-inset p-2">
+            <div class="text-[10px] font-bold uppercase text-gray-700">Calls</div>
+            <div id="metricNaiveCalls" class="text-lg font-mono font-black text-ink">0</div>
+          </div>
+          <div class="bg-marigold/30 border-2 border-ink p-2">
+            <div class="text-[10px] font-bold uppercase text-ink">Redundant</div>
+            <div id="metricNaiveRedundant" class="text-lg font-mono font-black text-coral">0</div>
+          </div>
+          <div class="brutal-inset p-2">
+            <div class="text-[10px] font-bold uppercase text-gray-700">Stack RAM</div>
+            <div id="metricNaiveMem" class="text-lg font-mono font-black text-ink">0 B</div>
+          </div>
+        </div>
+        <div class="mt-2.5 pt-2 border-t-2 border-ink flex items-center justify-between text-xs font-mono">
+          <span class="font-semibold text-gray-700">Heap Cache: <strong>0 B</strong></span>
+          <span id="naiveDoneBadge" class="px-2 py-0.5 bg-gray-200 border border-ink font-bold text-ink">Ready</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Memoized Recursive Metrics -->
+      <div class="brutal-card p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b-2 border-ink">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 bg-violet border-2 border-ink inline-block"></span>
+            <h2 class="text-xs font-black uppercase tracking-wider text-ink">2. Memoized Top-Down DP</h2>
+          </div>
+          <span class="text-[11px] font-mono font-bold px-2 py-0.5 bg-violet text-white border-2 border-ink">
+            Time O(n) • O(n)+O(n) RAM
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="brutal-inset p-2">
+            <div class="text-[10px] font-bold uppercase text-gray-700">Calls</div>
+            <div id="metricMemoCalls" class="text-lg font-mono font-black text-ink">0</div>
+          </div>
+          <div class="bg-mint/30 border-2 border-ink p-2">
+            <div class="text-[10px] font-bold uppercase text-ink">Cache Hits</div>
+            <div id="metricMemoHits" class="text-lg font-mono font-black text-emerald-800">0</div>
+          </div>
+          <div class="bg-violet/15 border-2 border-ink p-2">
+            <div class="text-[10px] font-bold uppercase text-violet">Total RAM</div>
+            <div id="metricMemoMem" class="text-lg font-mono font-black text-violet">0 B</div>
+          </div>
+        </div>
+        <div class="mt-2.5 pt-2 border-t-2 border-ink flex items-center justify-between text-xs font-mono">
+          <span class="font-semibold text-violet">Uses <strong>Extra Heap Cache</strong></span>
+          <span id="memoDoneBadge" class="px-2 py-0.5 bg-gray-200 border border-ink font-bold text-ink">Ready</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Iterative Bottom-Up Metrics -->
+      <div class="brutal-card p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b-2 border-ink">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 bg-cyan border-2 border-ink inline-block"></span>
+            <h2 class="text-xs font-black uppercase tracking-wider text-ink">3. Iterative Bottom-Up DP</h2>
+          </div>
+          <span id="iterComplexityBadge" class="text-[11px] font-mono font-bold px-2 py-0.5 bg-cyan text-ink border-2 border-ink">
+            Time O(n) • Space O(n)
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="brutal-inset p-2">
+            <div class="text-[10px] font-bold uppercase text-gray-700">Iterations</div>
+            <div id="metricIterSteps" class="text-lg font-mono font-black text-ink">0</div>
+          </div>
+          <div class="bg-cyan/25 border-2 border-ink p-2">
+            <div class="text-[10px] font-bold uppercase text-ink">Stack Frames</div>
+            <div class="text-lg font-mono font-black text-ink">0</div>
+          </div>
+          <div class="brutal-inset p-2">
+            <div class="text-[10px] font-bold uppercase text-gray-700">Table RAM</div>
+            <div id="metricIterMem" class="text-lg font-mono font-black text-ink">0 B</div>
+          </div>
+        </div>
+        <div class="mt-2.5 pt-2 border-t-2 border-ink flex items-center justify-between text-xs font-mono">
+          <span class="font-semibold text-gray-700">Zero Recursion Overhead</span>
+          <span id="iterDoneBadge" class="px-2 py-0.5 bg-gray-200 border border-ink font-bold text-ink">Ready</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Middle Row: Side-by-Side Recursion Trees (Naive vs Memoized DP) -->
+    <section id="treesSection" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      
+      <!-- Panel 1: Naive Recursion Tree -->
+      <div id="naivePanel" class="brutal-card flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-coral text-white border-b-2 border-ink flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-black uppercase tracking-wide flex items-center gap-2">
+              Naive Recursion Tree
+              <span class="text-[11px] font-mono font-bold bg-white text-ink px-1.5 py-0.5 border border-ink">fib(n-1) + fib(n-2)</span>
+            </h3>
+          </div>
+          <!-- Color Legend -->
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-bold text-ink">
+            <span class="px-1.5 py-0.5 bg-cobalt text-white border border-ink">Active</span>
+            <span class="px-1.5 py-0.5 bg-magenta text-white border border-ink">Base</span>
+            <span class="px-1.5 py-0.5 bg-marigold text-ink border border-ink">Repeat!</span>
+          </div>
+        </div>
+
+        <!-- Step Narration Bar -->
+        <div class="px-4 py-2 bg-cream border-b-2 border-ink">
+          <p id="naiveStepDesc" class="text-xs font-mono font-bold text-ink">Waiting to start...</p>
+        </div>
+
+        <!-- SVG Tree Viewport -->
+        <div class="relative w-full h-[360px] sm:h-[400px] bg-white overflow-hidden select-none">
+          <svg id="naiveTreeSvg" class="w-full h-full" preserveAspectRatio="xMidYMid meet"></svg>
+          
+          <!-- Live Call Stack Overlay Box -->
+          <div class="absolute bottom-3 left-3 right-3 pointer-events-none">
+            <div class="bg-cream border-2 border-ink shadow-[3px_3px_0px_#111827] px-3 py-1.5 text-xs font-mono overflow-x-auto">
+              <span class="font-extrabold uppercase text-ink mr-1.5">Call Stack (<span id="naiveStackDepthLabel">0</span>):</span>
+              <span id="naiveCallStack" class="font-bold text-cobalt">[ empty ]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Memoized Top-Down DP Tree + Heap Cache Table -->
+      <div id="memoPanel" class="brutal-card flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-violet text-white border-b-2 border-ink flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-black uppercase tracking-wide flex items-center gap-2">
+              Memoized DP Tree
+              <span class="text-[11px] font-mono font-bold bg-white text-ink px-1.5 py-0.5 border border-ink">memo[n] lookup</span>
+            </h3>
+          </div>
+          <!-- Color Legend -->
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-bold text-ink">
+            <span class="px-1.5 py-0.5 bg-cobalt text-white border border-ink">Compute</span>
+            <span class="px-1.5 py-0.5 bg-mint text-ink border border-ink">Cache Hit</span>
+            <span class="px-1.5 py-0.5 bg-gray-200 text-gray-700 border border-dashed border-ink">Pruned</span>
+          </div>
+        </div>
+
+        <!-- Step Narration Bar -->
+        <div class="px-4 py-2 bg-cream border-b-2 border-ink">
+          <p id="memoStepDesc" class="text-xs font-mono font-bold text-ink">Waiting to start...</p>
+        </div>
+
+        <!-- SVG Tree Viewport -->
+        <div class="relative w-full h-[275px] sm:h-[310px] bg-white overflow-hidden select-none">
+          <svg id="memoTreeSvg" class="w-full h-full" preserveAspectRatio="xMidYMid meet"></svg>
+
+          <!-- Live Call Stack Overlay Box -->
+          <div class="absolute bottom-2.5 left-3 right-3 pointer-events-none">
+            <div class="bg-cream border-2 border-ink shadow-[3px_3px_0px_#111827] px-3 py-1 text-xs font-mono overflow-x-auto">
+              <span class="font-extrabold uppercase text-ink mr-1.5">Call Stack (<span id="memoStackDepthLabel">0</span>):</span>
+              <span id="memoCallStack" class="font-bold text-violet">[ empty ]</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explicit Extra Memory Allocation Bar (Memoization Heap Cache) -->
+        <div class="px-4 py-2.5 bg-violet/10 border-t-2 border-ink flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-mono">
+            <span class="font-extrabold uppercase text-violet">
+              HEAP MEMORY: memo[0..N]
+            </span>
+            <span id="memoRamDetail" class="px-2 py-0.5 bg-white border border-ink font-bold text-ink">0 / 0 slots</span>
+          </div>
+          <div id="memoArrayContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <!-- Dynamically populated sharp memo slots -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Bottom Row: Iterative Non-Recursive DP + Memory Footprint Breakdown -->
+    <section id="bottomSection" class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      
+      <!-- Iterative Bottom-Up DP Panel (2 Columns) -->
+      <div id="iterPanel" class="xl:col-span-2 brutal-card flex flex-col justify-between overflow-hidden">
+        <div>
+          <div class="px-4 py-3 bg-cyan text-ink border-b-2 border-ink flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black uppercase tracking-wide flex items-center gap-2">
+                3. Non-Recursive Iterative DP (Bottom-Up)
+                <span class="text-[11px] font-mono font-bold bg-white text-ink px-1.5 py-0.5 border border-ink">for i = 2..N</span>
+              </h3>
+            </div>
+
+            <!-- Space Optimization Toggle: O(N) Array vs O(1) Two Variables -->
+            <div class="flex items-center bg-white border-2 border-ink text-xs font-mono font-bold">
+              <button id="btnIterArrayMode" class="px-2.5 py-1 bg-ink text-white border-r-2 border-ink">
+                Tabulation Array O(n)
+              </button>
+              <button id="btnIterOptMode" class="px-2.5 py-1 bg-white text-ink hover:bg-marigold">
+                2-Var Rolling O(1)
+              </button>
+            </div>
+          </div>
+
+          <!-- Step Narration Bar -->
+          <div class="px-4 py-2 bg-cream border-b-2 border-ink">
+            <p id="iterStepDesc" class="text-xs font-mono font-bold text-ink">Builds solution sequentially from base cases dp[0] and dp[1].</p>
+          </div>
+        </div>
+
+        <!-- Visual Array / Sliding Window Area -->
+        <div class="p-4 flex flex-col items-center justify-center min-h-[155px] bg-white">
+          <div id="iterVisualContainer" class="w-full flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <!-- Dynamically rendered sharp DP cells or prev2/prev1/curr boxes -->
+          </div>
+          <div id="iterFormulaBox" class="mt-4 px-3.5 py-1.5 bg-marigold border-2 border-ink shadow-[3px_3px_0px_#111827] text-xs font-mono font-extrabold text-ink">
+            dp[i] = dp[i - 1] + dp[i - 2]
+          </div>
+        </div>
+
+        <!-- Iterative Footer Note -->
+        <div class="px-4 py-2.5 bg-cream border-t-2 border-ink flex flex-wrap items-center justify-between gap-2 text-xs font-mono font-bold text-ink">
+          <span>DIRECTION: BOTTOM-UP (No recursion tree!)</span>
+          <span class="px-2 py-0.5 bg-cyan border border-ink">CALL STACK FRAMES: 0</span>
+        </div>
+      </div>
+
+      <!-- Live Space-Time Tradeoff & Memory Allocation Panel -->
+      <div id="memoryPanel" class="brutal-card flex flex-col justify-between overflow-hidden">
+        <div>
+          <div class="px-4 py-3 bg-marigold text-ink border-b-2 border-ink">
+            <h3 class="text-sm font-black uppercase tracking-wide">
+              Memory Footprint Breakdown
+            </h3>
+          </div>
+
+          <div class="p-4 space-y-4">
+            <p class="text-xs font-semibold text-gray-800 leading-relaxed">
+              Memoization uses <strong>MORE peak memory</strong> than Naive Recursion because it keeps an <code class="font-mono font-bold bg-gray-100 px-1 border border-ink">O(n)</code> call stack <em>AND</em> allocates an <code class="font-mono font-bold bg-violet/20 px-1 border border-ink">O(n)</code> heap cache!
+            </p>
+
+            <!-- Stacked Solid-Color Memory Bars -->
+            <div class="space-y-3 text-xs font-mono">
+              <!-- Naive Bar -->
+              <div>
+                <div class="flex justify-between font-bold mb-1">
+                  <span>1. NAIVE (Stack Only)</span>
+                  <span id="barNaiveLabel" class="text-ink">0 B</span>
+                </div>
+                <div class="w-full h-5 bg-gray-200 border-2 border-ink flex">
+                  <div id="barNaiveStack" class="bg-marigold h-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Memoized Bar -->
+              <div>
+                <div class="flex justify-between font-bold mb-1">
+                  <span>2. MEMOIZED (Stack + Heap)</span>
+                  <span id="barMemoLabel" class="text-violet">0 B</span>
+                </div>
+                <div class="w-full h-5 bg-gray-200 border-2 border-ink flex">
+                  <div id="barMemoStack" class="bg-marigold h-full border-r border-ink transition-all duration-200" title="Call Stack Frame Memory" style="width: 0%"></div>
+                  <div id="barMemoHeap" class="bg-violet h-full transition-all duration-200" title="Memoization Heap Cache" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Iterative Bar -->
+              <div>
+                <div class="flex justify-between font-bold mb-1">
+                  <span>3. ITERATIVE (Zero Stack)</span>
+                  <span id="barIterLabel" class="text-cyan-900">0 B</span>
+                </div>
+                <div class="w-full h-5 bg-gray-200 border-2 border-ink flex">
+                  <div id="barIterHeap" class="bg-cyan h-full transition-all duration-200" title="DP Table / Rolling Variables" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend Footer -->
+        <div class="px-4 py-2.5 bg-cream border-t-2 border-ink flex flex-wrap items-center gap-3 text-[11px] font-mono font-bold text-ink">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-marigold border border-ink inline-block"></span>Stack (32B)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-violet border border-ink inline-block"></span>Memo Cache (8B)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-cyan border border-ink inline-block"></span>DP Table (8B)</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Vibrant Light-Themed Neo-Brutalist Fibonacci Algorithm Visualizer
+     * Compares:
+     *  1. Naive Top-Down Recursion O(2^n)
+     *  2. Memoized Top-Down Dynamic Programming O(n) time, O(n) stack + O(n) heap cache
+     *  3. Non-Recursive Bottom-Up Iterative DP (Tabulation O(n) & 2-Var Rolling O(1))
+     */
+
+    const STACK_FRAME_BYTES = 32; // Simulated call stack frame size (return addr + locals)
+    const SLOT_BYTES = 8;         // Simulated 64-bit integer slot in memo[] or dp[]
+
+    const state = {
+      n: 5,
+      step: 0,
+      maxSteps: 0,
+      isPlaying: false,
+      speedMultiplier: 1.0,
+      timerId: null,
+      iterOptimized: false,
+      viewMode: 'compare', // 'compare' | 'naive' | 'memo' | 'iter'
+      naiveData: null,
+      memoData: null,
+      iterData: null
+    };
+
+    const els = {
+      nSlider: document.getElementById('nSlider'),
+      nValueDisplay: document.getElementById('nValueDisplay'),
+      btnNDec: document.getElementById('btnNDec'),
+      btnNInc: document.getElementById('btnNInc'),
+      btnReset: document.getElementById('btnReset'),
+      btnStepBack: document.getElementById('btnStepBack'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      playPauseIcon: document.getElementById('playPauseIcon'),
+      playPauseLabel: document.getElementById('playPauseLabel'),
+      btnStepForward: document.getElementById('btnStepForward'),
+      btnComplete: document.getElementById('btnComplete'),
+      timelineScrubber: document.getElementById('timelineScrubber'),
+      stepCounter: document.getElementById('stepCounter'),
+      globalNarrationBanner: document.getElementById('globalNarrationBanner'),
+
+      // Metrics
+      metricNaiveCalls: document.getElementById('metricNaiveCalls'),
+      metricNaiveRedundant: document.getElementById('metricNaiveRedundant'),
+      metricNaiveMem: document.getElementById('metricNaiveMem'),
+      naiveDoneBadge: document.getElementById('naiveDoneBadge'),
+
+      metricMemoCalls: document.getElementById('metricMemoCalls'),
+      metricMemoHits: document.getElementById('metricMemoHits'),
+      metricMemoMem: document.getElementById('metricMemoMem'),
+      memoDoneBadge: document.getElementById('memoDoneBadge'),
+
+      iterComplexityBadge: document.getElementById('iterComplexityBadge'),
+      metricIterSteps: document.getElementById('metricIterSteps'),
+      metricIterMem: document.getElementById('metricIterMem'),
+      iterDoneBadge: document.getElementById('iterDoneBadge'),
+
+      // Trees & Stacks
+      naiveTreeSvg: document.getElementById('naiveTreeSvg'),
+      naiveStepDesc: document.getElementById('naiveStepDesc'),
+      naiveCallStack: document.getElementById('naiveCallStack'),
+      naiveStackDepthLabel: document.getElementById('naiveStackDepthLabel'),
+
+      memoTreeSvg: document.getElementById('memoTreeSvg'),
+      memoStepDesc: document.getElementById('memoStepDesc'),
+      memoCallStack: document.getElementById('memoCallStack'),
+      memoStackDepthLabel: document.getElementById('memoStackDepthLabel'),
+      memoArrayContainer: document.getElementById('memoArrayContainer'),
+      memoRamDetail: document.getElementById('memoRamDetail'),
+
+      // Iterative
+      btnIterArrayMode: document.getElementById('btnIterArrayMode'),
+      btnIterOptMode: document.getElementById('btnIterOptMode'),
+      iterStepDesc: document.getElementById('iterStepDesc'),
+      iterVisualContainer: document.getElementById('iterVisualContainer'),
+      iterFormulaBox: document.getElementById('iterFormulaBox'),
+
+      // Memory Bars
+      barNaiveLabel: document.getElementById('barNaiveLabel'),
+      barNaiveStack: document.getElementById('barNaiveStack'),
+      barMemoLabel: document.getElementById('barMemoLabel'),
+      barMemoStack: document.getElementById('barMemoStack'),
+      barMemoHeap: document.getElementById('barMemoHeap'),
+      barIterLabel: document.getElementById('barIterLabel'),
+      barIterHeap: document.getElementById('barIterHeap'),
+
+      // Panels for View Mode Switching
+      treesSection: document.getElementById('treesSection'),
+      naivePanel: document.getElementById('naivePanel'),
+      memoPanel: document.getElementById('memoPanel'),
+      bottomSection: document.getElementById('bottomSection'),
+      iterPanel: document.getElementById('iterPanel'),
+      memoryPanel: document.getElementById('memoryPanel')
+    };
+
+    /**
+     * Builds the full Naive Recursion tree and step-by-step execution trace.
+     */
+    function buildNaiveTrace(targetN) {
+      const nodes = [];
+      const edges = [];
+      let nextId = 0;
+
+      function buildTree(val, depth, parentId) {
+        const id = nextId++;
+        const node = {
+          id,
+          val,
+          depth,
+          parentId,
+          leftId: null,
+          rightId: null,
+          isPrunedGhost: false,
+          x: 0,
+          y: 0
+        };
+        nodes.push(node);
+        if (parentId !== null) {
+          edges.push({ from: parentId, to: id, isPrunedGhost: false });
+        }
+        if (val > 1) {
+          node.leftId = buildTree(val - 1, depth + 1, id);
+          node.rightId = buildTree(val - 2, depth + 1, id);
+        }
+        return id;
+      }
+
+      buildTree(targetN, 0, null);
+      assignTreeCoordinates(nodes, false);
+
+      const frames = [];
+      const nodeStates = {};
+      nodes.forEach(n => { nodeStates[n.id] = { status: 'unvisited', result: null }; });
+
+      const seenValues = new Set();
+      const callStack = [];
+      let totalCalls = 0;
+      let redundantCalls = 0;
+      let peakStackDepth = 0;
+
+      function pushFrame(desc, activeNodeId, done = false) {
+        frames.push({
+          desc,
+          activeNodeId,
+          nodeStates: JSON.parse(JSON.stringify(nodeStates)),
+          callStack: [...callStack],
+          totalCalls,
+          redundantCalls,
+          currentStackDepth: callStack.length,
+          peakStackDepth,
+          done
+        });
+      }
+
+      pushFrame(`Ready to compute fib(${targetN}) recursively with NO cache.`, null, false);
+
+      function simulate(nodeId) {
+        const node = nodes[nodeId];
+        totalCalls++;
+        callStack.push(`fib(${node.val})`);
+        if (callStack.length > peakStackDepth) peakStackDepth = callStack.length;
+
+        const isRedundant = seenValues.has(node.val);
+        if (isRedundant) redundantCalls++;
+
+        nodeStates[nodeId].status = 'active';
+        pushFrame(
+          isRedundant
+            ? `REPEAT! fib(${node.val}) already solved earlier — recomputing subtree!`
+            : `Call fib(${node.val}) — pushed frame onto call stack`,
+          nodeId
+        );
+
+        let res;
+        if (node.val <= 1) {
+          res = node.val;
+          seenValues.add(node.val);
+          nodeStates[nodeId].result = res;
+          nodeStates[nodeId].status = isRedundant ? 'redundant' : 'base';
+          pushFrame(`Base case fib(${node.val}) returns ${res}`, nodeId);
+        } else {
+          const leftVal = simulate(node.leftId);
+          nodeStates[nodeId].status = 'active';
+          const rightVal = simulate(node.rightId);
+          res = leftVal + rightVal;
+          seenValues.add(node.val);
+          nodeStates[nodeId].result = res;
+          nodeStates[nodeId].status = isRedundant ? 'redundant' : 'computed';
+          pushFrame(`fib(${node.val}) = ${leftVal} + ${rightVal} = ${res}`, nodeId);
+        }
+
+        callStack.pop();
+        return res;
+      }
+
+      const ans = simulate(0);
+      pushFrame(`Done! fib(${targetN}) = ${ans} took ${totalCalls} calls (${redundantCalls} redundant).`, null, true);
+
+      return { nodes, edges, frames, peakStackDepth };
+    }
+
+    /**
+     * Builds the Memoized Top-Down DP tree, including dashed "ghost" pruned subtrees
+     * so users visually see the exact branches skipped when memo[k] hits!
+     */
+    function buildMemoizedTrace(targetN) {
+      const nodes = [];
+      const edges = [];
+      let nextId = 0;
+      const simulatedCache = new Set();
+
+      function buildTreeWithPrunedGhosts(val, depth, parentId, insidePrunedSubtree = false) {
+        const id = nextId++;
+        const willHitCache = !insidePrunedSubtree && simulatedCache.has(val);
+        const node = {
+          id,
+          val,
+          depth,
+          parentId,
+          leftId: null,
+          rightId: null,
+          isCacheHitNode: willHitCache,
+          isPrunedGhost: insidePrunedSubtree,
+          x: 0,
+          y: 0
+        };
+        nodes.push(node);
+
+        if (parentId !== null) {
+          edges.push({ from: parentId, to: id, isPrunedGhost: insidePrunedSubtree });
+        }
+
+        if (val > 1) {
+          // If this node hits the cache or is inside a pruned branch, still build its children as dashed pruned ghosts
+          const childIsGhost = insidePrunedSubtree || willHitCache;
+          node.leftId = buildTreeWithPrunedGhosts(val - 1, depth + 1, id, childIsGhost);
+          node.rightId = buildTreeWithPrunedGhosts(val - 2, depth + 1, id, childIsGhost);
+        }
+
+        if (!insidePrunedSubtree && !willHitCache) {
+          simulatedCache.add(val);
+        }
+        return id;
+      }
+
+      buildTreeWithPrunedGhosts(targetN, 0, null, false);
+      assignTreeCoordinates(nodes, true);
+
+      const frames = [];
+      const nodeStates = {};
+      nodes.forEach(n => {
+        nodeStates[n.id] = {
+          status: n.isPrunedGhost ? 'pruned-ghost' : 'unvisited',
+          result: null
+        };
+      });
+
+      const memoArray = Array(targetN + 1).fill(null);
+      const callStack = [];
+      let totalCalls = 0;
+      let cacheHits = 0;
+      let peakStackDepth = 0;
+
+      function pushFrame(desc, activeNodeId, highlightMemoIdx = null, done = false) {
+        frames.push({
+          desc,
+          activeNodeId,
+          highlightMemoIdx,
+          nodeStates: JSON.parse(JSON.stringify(nodeStates)),
+          memoArray: [...memoArray],
+          callStack: [...callStack],
+          totalCalls,
+          cacheHits,
+          currentStackDepth: callStack.length,
+          peakStackDepth,
+          done
+        });
+      }
+
+      pushFrame(`Allocated memo[0..${targetN}] (${(targetN + 1) * SLOT_BYTES}B heap cache).`, null, null, false);
+
+      function markSubtreePruned(nodeId) {
+        const node = nodes[nodeId];
+        if (!node) return;
+        if (node.leftId !== null) {
+          nodeStates[node.leftId].status = 'pruned-active';
+          markSubtreePruned(node.leftId);
+        }
+        if (node.rightId !== null) {
+          nodeStates[node.rightId].status = 'pruned-active';
+          markSubtreePruned(node.rightId);
+        }
+      }
+
+      function simulate(nodeId) {
+        const node = nodes[nodeId];
+        totalCalls++;
+        callStack.push(`fib(${node.val})`);
+        if (callStack.length > peakStackDepth) peakStackDepth = callStack.length;
+
+        nodeStates[nodeId].status = 'active';
+        pushFrame(`Call fib(${node.val}) — checking memo[${node.val}]...`, nodeId, node.val);
+
+        if (memoArray[node.val] !== null) {
+          cacheHits++;
+          const cachedVal = memoArray[node.val];
+          nodeStates[nodeId].result = cachedVal;
+          nodeStates[nodeId].status = 'cache-hit';
+          markSubtreePruned(nodeId);
+          pushFrame(`CACHE HIT! memo[${node.val}] = ${cachedVal} — skipped subtree below!`, nodeId, node.val);
+          callStack.pop();
+          return cachedVal;
+        }
+
+        let res;
+        if (node.val <= 1) {
+          res = node.val;
+          memoArray[node.val] = res;
+          nodeStates[nodeId].result = res;
+          nodeStates[nodeId].status = 'base';
+          pushFrame(`Base case fib(${node.val}) = ${res} → saved in memo[${node.val}]`, nodeId, node.val);
+        } else {
+          const leftVal = simulate(node.leftId);
+          nodeStates[nodeId].status = 'active';
+          const rightVal = simulate(node.rightId);
+          res = leftVal + rightVal;
+          memoArray[node.val] = res;
+          nodeStates[nodeId].result = res;
+          nodeStates[nodeId].status = 'computed';
+          pushFrame(`Saved memo[${node.val}] = ${leftVal} + ${rightVal} = ${res}`, nodeId, node.val);
+        }
+
+        callStack.pop();
+        return res;
+      }
+
+      const ans = simulate(0);
+      pushFrame(`Done! fib(${targetN}) = ${ans} in ${totalCalls} calls (${cacheHits} cache hits!).`, null, null, true);
+
+      return { nodes, edges, frames, peakStackDepth };
+    }
+
+    /**
+     * Builds step-by-step frames for Non-Recursive Bottom-Up Iterative DP.
+     */
+    function buildIterativeTrace(targetN) {
+      const frames = [];
+      const dp = Array(targetN + 1).fill(null);
+
+      frames.push({
+        desc: `Initialize dp[0..${targetN}] table (0 call stack frames used).`,
+        dp: [...dp],
+        activeIdx: null,
+        sources: [],
+        iterations: 0,
+        prev2: null,
+        prev1: null,
+        curr: null,
+        done: false
+      });
+
+      dp[0] = 0;
+      frames.push({
+        desc: `Base case: dp[0] = 0`,
+        dp: [...dp],
+        activeIdx: 0,
+        sources: [],
+        iterations: 1,
+        prev2: 0,
+        prev1: null,
+        curr: 0,
+        done: targetN === 0
+      });
+
+      if (targetN >= 1) {
+        dp[1] = 1;
+        frames.push({
+          desc: `Base case: dp[1] = 1`,
+          dp: [...dp],
+          activeIdx: 1,
+          sources: [],
+          iterations: 2,
+          prev2: 0,
+          prev1: 1,
+          curr: 1,
+          done: targetN === 1
+        });
+      }
+
+      let p2 = 0, p1 = 1;
+      for (let i = 2; i <= targetN; i++) {
+        const val = dp[i - 1] + dp[i - 2];
+        dp[i] = val;
+        frames.push({
+          desc: `Loop i=${i}: dp[${i}] = dp[${i - 1}](${dp[i - 1]}) + dp[${i - 2}](${dp[i - 2]}) = ${val}`,
+          dp: [...dp],
+          activeIdx: i,
+          sources: [i - 2, i - 1],
+          iterations: i + 1,
+          prev2: p2,
+          prev1: p1,
+          curr: val,
+          done: i === targetN
+        });
+        p2 = p1;
+        p1 = val;
+      }
+
+      frames.push({
+        desc: `Done! fib(${targetN}) = ${dp[targetN]} computed bottom-up in ${targetN + 1} steps.`,
+        dp: [...dp],
+        activeIdx: targetN,
+        sources: [],
+        iterations: targetN + 1,
+        prev2: targetN >= 2 ? dp[targetN - 2] : 0,
+        prev1: targetN >= 1 ? dp[targetN - 1] : 0,
+        curr: dp[targetN],
+        done: true
+      });
+
+      return { frames };
+    }
+
+    /**
+     * Assigns non-overlapping SVG coordinates to tree nodes using in-order leaf spacing.
+     */
+    function assignTreeCoordinates(nodes) {
+      let leafCounter = 0;
+      const maxDepth = Math.max(...nodes.map(n => n.depth), 1);
+
+      function assignX(nodeId) {
+        const node = nodes[nodeId];
+        if (node.leftId === null && node.rightId === null) {
+          node.rawX = leafCounter++;
+        } else {
+          if (node.leftId !== null) assignX(node.leftId);
+          if (node.rightId !== null) assignX(node.rightId);
+          const leftX = node.leftId !== null ? nodes[node.leftId].rawX : nodes[node.rightId].rawX;
+          const rightX = node.rightId !== null ? nodes[node.rightId].rawX : leftX;
+          node.rawX = (leftX + rightX) / 2;
+        }
+      }
+
+      assignX(0);
+
+      const totalLeaves = Math.max(leafCounter, 1);
+      const width = Math.max(600, totalLeaves * 44);
+      const height = Math.max(300, (maxDepth + 1) * 56 + 48);
+      const padX = 42;
+      const padY = 34;
+
+      nodes.forEach(node => {
+        if (totalLeaves === 1) {
+          node.x = width / 2;
+        } else {
+          node.x = padX + (node.rawX / (totalLeaves - 1)) * (width - padX * 2);
+        }
+        node.y = padY + (node.depth / Math.max(maxDepth, 1)) * (height - padY * 2.3);
+      });
+
+      nodes.viewBoxWidth = width;
+      nodes.viewBoxHeight = height;
+    }
+
+    function recomputeAllTraces() {
+      stopPlayback();
+      state.naiveData = buildNaiveTrace(state.n);
+      state.memoData = buildMemoizedTrace(state.n);
+      state.iterData = buildIterativeTrace(state.n);
+
+      state.maxSteps = Math.max(
+        state.naiveData.frames.length,
+        state.memoData.frames.length,
+        state.iterData.frames.length
+      ) - 1;
+
+      state.step = 0;
+      els.timelineScrubber.max = state.maxSteps;
+      els.timelineScrubber.value = 0;
+
+      renderCurrentStep();
+    }
+
+    function getFrameAtStep(frames, step) {
+      const idx = Math.min(step, frames.length - 1);
+      return frames[idx];
+    }
+
+    /**
+     * Renders sharp rectangular Neo-Brutalist SVG nodes & crisp connector lines.
+     * Zero gradients, zero rounded corners.
+     */
+    function renderTreeSvg(svgEl, treeData, frame, isMemo) {
+      const { nodes, edges } = treeData;
+      const vw = nodes.viewBoxWidth;
+      const vh = nodes.viewBoxHeight;
+      svgEl.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+
+      // Sharp rectangular node dimensions
+      const boxW = nodes.length > 45 ? 30 : nodes.length > 20 ? 36 : 44;
+      const boxH = nodes.length > 45 ? 20 : nodes.length > 20 ? 24 : 28;
+      const fontSize = nodes.length > 45 ? 10 : nodes.length > 20 ? 11.5 : 13;
+
+      let svgContent = '';
+
+      // 1. Render Connector Lines
+      edges.forEach(edge => {
+        const fromNode = nodes[edge.from];
+        const toNode = nodes[edge.to];
+        const toState = frame.nodeStates[toNode.id];
+
+        let strokeColor = '#9CA3AF';
+        let strokeWidth = '2';
+        let dashArray = '';
+
+        if (toState.status === 'pruned-ghost' || toState.status === 'pruned-active') {
+          strokeColor = toState.status === 'pruned-active' ? '#10B981' : '#D1D5DB';
+          strokeWidth = '1.8';
+          dashArray = '4 4';
+        } else if (toState.status === 'active') {
+          strokeColor = '#2563EB';
+          strokeWidth = '3';
+        } else if (toState.status === 'cache-hit') {
+          strokeColor = '#10B981';
+          strokeWidth = '3';
+        } else if (toState.status === 'redundant') {
+          strokeColor = '#F59E0B';
+          strokeWidth = '2.5';
+        } else if (toState.status === 'base') {
+          strokeColor = '#EC4899';
+          strokeWidth = '2.2';
+        } else if (toState.status === 'computed') {
+          strokeColor = '#111827';
+          strokeWidth = '2';
+        }
+
+        svgContent += `<line x1="${fromNode.x}" y1="${fromNode.y}" x2="${toNode.x}" y2="${toNode.y}" stroke="${strokeColor}" stroke-width="${strokeWidth}" ${dashArray ? `stroke-dasharray="${dashArray}"` : ''} />`;
+      });
+
+      // 2. Render Sharp Rectangular Nodes
+      nodes.forEach(node => {
+        const nState = frame.nodeStates[node.id];
+        const isCurrentActive = frame.activeNodeId === node.id;
+        const rx = node.x - boxW / 2;
+        const ry = node.y - boxH / 2;
+
+        let fill = '#FFFFFF';
+        let stroke = '#111827';
+        let textFill = '#111827';
+        let dashArray = '';
+        let opacity = '1';
+
+        if (nState.status === 'pruned-ghost') {
+          fill = '#F9FAFB';
+          stroke = '#9CA3AF';
+          textFill = '#9CA3AF';
+          dashArray = '3 3';
+          opacity = '0.55';
+        } else if (nState.status === 'pruned-active') {
+          fill = '#ECFDF5';
+          stroke = '#10B981';
+          textFill = '#065F46';
+          dashArray = '3 3';
+          opacity = '0.75';
+        } else if (nState.status === 'active') {
+          fill = '#2563EB';
+          stroke = '#111827';
+          textFill = '#FFFFFF';
+        } else if (nState.status === 'cache-hit') {
+          fill = '#10B981';
+          stroke = '#111827';
+          textFill = '#111827';
+        } else if (nState.status === 'redundant') {
+          fill = '#F59E0B';
+          stroke = '#111827';
+          textFill = '#111827';
+        } else if (nState.status === 'base') {
+          fill = '#EC4899';
+          stroke = '#111827';
+          textFill = '#FFFFFF';
+        } else if (nState.status === 'computed') {
+          fill = '#E0F2FE';
+          stroke = '#111827';
+          textFill = '#111827';
+        }
+
+        svgContent += `<g opacity="${opacity}">`;
+
+        // Hard offset shadow for active/visited sharp nodes
+        if (nState.status !== 'pruned-ghost' && nState.status !== 'pruned-active') {
+          svgContent += `<rect x="${rx + 2.5}" y="${ry + 2.5}" width="${boxW}" height="${boxH}" fill="#111827" />`;
+        }
+
+        // Active outer highlight frame
+        if (isCurrentActive) {
+          svgContent += `<rect x="${rx - 4}" y="${ry - 4}" width="${boxW + 8}" height="${boxH + 8}" fill="none" stroke="#F59E0B" stroke-width="2.5" />`;
+        }
+
+        svgContent += `
+          <rect x="${rx}" y="${ry}" width="${boxW}" height="${boxH}" fill="${fill}" stroke="${stroke}" stroke-width="2" ${dashArray ? `stroke-dasharray="${dashArray}"` : ''} />
+          <text x="${node.x}" y="${node.y}" dy="0.36em" text-anchor="middle" font-size="${fontSize}" fill="${textFill}" class="font-mono font-extrabold">f(${node.val})</text>
+        `;
+
+        // Return value sharp tag on top-right corner
+        if (nState.result !== null && nodes.length <= 65) {
+          const tagBg = nState.status === 'cache-hit' ? '#10B981' : '#111827';
+          const tagFg = nState.status === 'cache-hit' ? '#111827' : '#FFFFFF';
+          svgContent += `
+            <rect x="${rx + boxW - 6}" y="${ry - 9}" width="20" height="13" fill="${tagBg}" stroke="#111827" stroke-width="1.5" />
+            <text x="${rx + boxW + 4}" y="${ry - 2.5}" dy="0.35em" text-anchor="middle" font-size="9" fill="${tagFg}" class="font-mono font-extrabold">=${nState.result}</text>
+          `;
+        }
+
+        // Bold CACHE HIT badge below memo hit nodes
+        if (isMemo && node.isCacheHitNode && nState.status === 'cache-hit') {
+          svgContent += `
+            <rect x="${node.x - 28}" y="${ry + boxH + 3}" width="56" height="13" fill="#10B981" stroke="#111827" stroke-width="1.5" />
+            <text x="${node.x}" y="${ry + boxH + 9.5}" dy="0.35em" text-anchor="middle" font-size="8.5" fill="#111827" class="font-mono font-black">CACHE HIT</text>
+          `;
+        }
+
+        svgContent += `</g>`;
+      });
+
+      svgEl.innerHTML = svgContent;
+    }
+
+    /**
+     * Renders sharp rectangular slots for the Heap Memoization Table `memo[0..N]`.
+     */
+    function renderMemoCacheSlots(memoFrame) {
+      const arr = memoFrame.memoArray;
+      const filledCount = arr.filter(v => v !== null).length;
+      els.memoRamDetail.textContent = `${filledCount}/${arr.length} SLOTS (${arr.length * SLOT_BYTES}B)`;
+
+      els.memoArrayContainer.innerHTML = arr.map((val, idx) => {
+        const isHighlighted = memoFrame.highlightMemoIdx === idx;
+        const isFilled = val !== null;
+
+        let cellBg = 'bg-white text-gray-400';
+        if (isHighlighted && isFilled) {
+          cellBg = 'bg-mint text-ink font-black -translate-y-0.5 shadow-[3px_3px_0px_#111827]';
+        } else if (isHighlighted) {
+          cellBg = 'bg-marigold text-ink font-black';
+        } else if (isFilled) {
+          cellBg = 'bg-violet text-white font-bold';
+        }
+
+        return `
+          <div class="flex flex-col items-center min-w-[46px] px-2 py-1 border-2 border-ink ${cellBg} font-mono transition-transform">
+            <span class="text-[10px] font-bold opacity-85">[${idx}]</span>
+            <span class="text-xs font-extrabold">${val !== null ? val : '—'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Renders the Non-Recursive Iterative DP panel (Tabulation Array O(n) or 2-Var Rolling O(1)).
+     */
+    function renderIterativePanel(iterFrame) {
+      els.iterStepDesc.textContent = iterFrame.desc;
+
+      if (!state.iterOptimized) {
+        els.iterComplexityBadge.textContent = 'Time O(n) • Space O(n)';
+        els.iterFormulaBox.textContent = iterFrame.sources.length === 2
+          ? `dp[${iterFrame.activeIdx}] = dp[${iterFrame.sources[1]}](${iterFrame.dp[iterFrame.sources[1]]}) + dp[${iterFrame.sources[0]}](${iterFrame.dp[iterFrame.sources[0]]}) = ${iterFrame.dp[iterFrame.activeIdx]}`
+          : 'dp[i] = dp[i - 1] + dp[i - 2]';
+
+        els.iterVisualContainer.innerHTML = iterFrame.dp.map((val, idx) => {
+          const isTarget = iterFrame.activeIdx === idx;
+          const isSource = iterFrame.sources.includes(idx);
+
+          let cardClass = 'bg-gray-100 text-gray-400';
+          let badge = '';
+
+          if (isTarget) {
+            cardClass = 'bg-cyan text-ink shadow-[4px_4px_0px_#111827] -translate-y-1';
+            badge = `<span class="absolute -top-3 px-1.5 py-0.5 bg-ink text-white text-[9px] font-extrabold">WRITE</span>`;
+          } else if (isSource) {
+            cardClass = 'bg-marigold text-ink shadow-[3px_3px_0px_#111827]';
+            badge = `<span class="absolute -top-3 px-1.5 py-0.5 bg-cobalt text-white text-[9px] font-extrabold">READ</span>`;
+          } else if (val !== null) {
+            cardClass = 'bg-white text-ink shadow-[2px_2px_0px_#111827]';
+          }
+
+          return `
+            <div class="relative flex flex-col items-center justify-center w-14 sm:w-16 h-16 sm:h-18 border-2 border-ink ${cardClass} font-mono transition-transform">
+              ${badge}
+              <span class="text-[10px] font-bold">dp[${idx}]</span>
+              <span class="text-base font-black mt-0.5">${val !== null ? val : '—'}</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        els.iterComplexityBadge.textContent = 'Time O(n) • Space O(1)';
+        els.iterFormulaBox.textContent = 'curr = prev1 + prev2  →  prev2 = prev1, prev1 = curr';
+
+        const boxes = [
+          { label: 'prev2 (i-2)', val: iterFrame.prev2, bg: 'bg-marigold text-ink' },
+          { label: 'prev1 (i-1)', val: iterFrame.prev1, bg: 'bg-marigold text-ink' },
+          { label: 'curr (i)', val: iterFrame.curr, bg: 'bg-cyan text-ink' }
+        ];
+
+        els.iterVisualContainer.innerHTML = boxes.map((b, i) => `
+          <div class="flex items-center gap-3">
+            <div class="flex flex-col items-center justify-center w-28 sm:w-32 h-16 border-2 border-ink shadow-[3px_3px_0px_#111827] ${b.bg} font-mono">
+              <span class="text-[11px] font-bold">${b.label}</span>
+              <span class="text-lg font-black">${b.val !== null ? b.val : '—'}</span>
+            </div>
+            ${i === 0 ? '<span class="text-xl font-black text-ink">+</span>' : ''}
+            ${i === 1 ? '<span class="text-xl font-black text-cobalt">=</span>' : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    /**
+     * Master render update across all panels, counters, and stacked memory bars.
+     */
+    function renderCurrentStep() {
+      const naiveFrame = getFrameAtStep(state.naiveData.frames, state.step);
+      const memoFrame = getFrameAtStep(state.memoData.frames, state.step);
+      const iterFrame = getFrameAtStep(state.iterData.frames, state.step);
+
+      els.timelineScrubber.value = state.step;
+      els.stepCounter.textContent = `${state.step} / ${state.maxSteps}`;
+
+      // Global Narration Banner
+      if (state.step === 0) {
+        els.globalNarrationBanner.textContent = `Ready for N = ${state.n}. Press Play or Step ▶ to compare all 3 algorithms!`;
+      } else if (state.step === state.maxSteps) {
+        els.globalNarrationBanner.textContent = `Finished! fib(${state.n}) = ${iterFrame.dp[state.n]} | Naive: ${naiveFrame.totalCalls} calls vs Memo: ${memoFrame.totalCalls} calls.`;
+      } else if (!memoFrame.done) {
+        els.globalNarrationBanner.textContent = memoFrame.desc;
+      } else {
+        els.globalNarrationBanner.textContent = naiveFrame.desc;
+      }
+
+      // 1. Naive Tree & Stack
+      renderTreeSvg(els.naiveTreeSvg, state.naiveData, naiveFrame, false);
+      els.naiveStepDesc.textContent = naiveFrame.desc;
+      els.naiveStackDepthLabel.textContent = naiveFrame.currentStackDepth;
+      els.naiveCallStack.textContent = naiveFrame.callStack.length
+        ? naiveFrame.callStack.join(' → ')
+        : '[ empty ]';
+
+      // 2. Memoized Tree, Stack & Heap Cache
+      renderTreeSvg(els.memoTreeSvg, state.memoData, memoFrame, true);
+      els.memoStepDesc.textContent = memoFrame.desc;
+      els.memoStackDepthLabel.textContent = memoFrame.currentStackDepth;
+      els.memoCallStack.textContent = memoFrame.callStack.length
+        ? memoFrame.callStack.join(' → ')
+        : '[ empty ]';
+      renderMemoCacheSlots(memoFrame);
+
+      // 3. Iterative Panel
+      renderIterativePanel(iterFrame);
+
+      // 4. Metrics & Memory Calculations
+      const naiveMemBytes = naiveFrame.currentStackDepth * STACK_FRAME_BYTES;
+      const memoStackBytes = memoFrame.currentStackDepth * STACK_FRAME_BYTES;
+      const memoHeapBytes = (state.n + 1) * SLOT_BYTES;
+      const memoTotalBytes = memoStackBytes + memoHeapBytes;
+      const iterHeapBytes = state.iterOptimized ? (3 * SLOT_BYTES) : ((state.n + 1) * SLOT_BYTES);
+
+      els.metricNaiveCalls.textContent = naiveFrame.totalCalls;
+      els.metricNaiveRedundant.textContent = naiveFrame.redundantCalls;
+      els.metricNaiveMem.textContent = `${naiveMemBytes} B`;
+      els.naiveDoneBadge.textContent = naiveFrame.done ? '✓ DONE' : `Step ${Math.min(state.step, state.naiveData.frames.length - 1)}/${state.naiveData.frames.length - 1}`;
+      els.naiveDoneBadge.className = naiveFrame.done ? 'px-2 py-0.5 bg-mint border border-ink font-black text-ink' : 'px-2 py-0.5 bg-gray-200 border border-ink font-bold text-ink';
+
+      els.metricMemoCalls.textContent = memoFrame.totalCalls;
+      els.metricMemoHits.textContent = memoFrame.cacheHits;
+      els.metricMemoMem.textContent = `${memoTotalBytes} B`;
+      els.memoDoneBadge.textContent = memoFrame.done ? '✓ DONE' : `Step ${Math.min(state.step, state.memoData.frames.length - 1)}/${state.memoData.frames.length - 1}`;
+      els.memoDoneBadge.className = memoFrame.done ? 'px-2 py-0.5 bg-mint border border-ink font-black text-ink' : 'px-2 py-0.5 bg-gray-200 border border-ink font-bold text-ink';
+
+      els.metricIterSteps.textContent = iterFrame.iterations;
+      els.metricIterMem.textContent = `${iterHeapBytes} B`;
+      els.iterDoneBadge.textContent = iterFrame.done ? '✓ DONE' : `Step ${Math.min(state.step, state.iterData.frames.length - 1)}/${state.iterData.frames.length - 1}`;
+      els.iterDoneBadge.className = iterFrame.done ? 'px-2 py-0.5 bg-mint border border-ink font-black text-ink' : 'px-2 py-0.5 bg-gray-200 border border-ink font-bold text-ink';
+
+      // 5. Stacked Solid-Color Memory Comparison Bars
+      const maxBarBytes = Math.max(
+        (state.n + 1) * STACK_FRAME_BYTES + (state.n + 1) * SLOT_BYTES,
+        64
+      );
+
+      els.barNaiveLabel.textContent = `${naiveMemBytes} B`;
+      els.barNaiveStack.style.width = `${Math.min(100, (naiveMemBytes / maxBarBytes) * 100)}%`;
+
+      els.barMemoLabel.textContent = `${memoTotalBytes} B (${memoStackBytes}B + ${memoHeapBytes}B)`;
+      els.barMemoStack.style.width = `${Math.min(100, (memoStackBytes / maxBarBytes) * 100)}%`;
+      els.barMemoHeap.style.width = `${Math.min(100, (memoHeapBytes / maxBarBytes) * 100)}%`;
+
+      els.barIterLabel.textContent = `${iterHeapBytes} B`;
+      els.barIterHeap.style.width = `${Math.min(100, (iterHeapBytes / maxBarBytes) * 100)}%`;
+    }
+
+    // Playback Controls
+    function startPlayback() {
+      if (state.step >= state.maxSteps) {
+        state.step = 0;
+      }
+      state.isPlaying = true;
+      els.playPauseIcon.textContent = '❚❚';
+      els.playPauseLabel.textContent = 'Pause';
+      scheduleNextTick();
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (state.timerId) {
+        clearTimeout(state.timerId);
+        state.timerId = null;
+      }
+      els.playPauseIcon.textContent = '▶';
+      els.playPauseLabel.textContent = 'Play';
+    }
+
+    function scheduleNextTick() {
+      if (!state.isPlaying) return;
+      const delay = Math.max(60, 650 / state.speedMultiplier);
+      state.timerId = setTimeout(() => {
+        if (state.step < state.maxSteps) {
+          state.step++;
+          renderCurrentStep();
+          scheduleNextTick();
+        } else {
+          stopPlayback();
+          renderCurrentStep();
+        }
+      }, delay);
+    }
+
+    function setN(newN) {
+      const clamped = Math.max(0, Math.min(8, newN));
+      state.n = clamped;
+      els.nSlider.value = clamped;
+      els.nValueDisplay.textContent = clamped;
+      recomputeAllTraces();
+    }
+
+    // Event Listeners
+    els.nSlider.addEventListener('input', (e) => setN(parseInt(e.target.value, 10)));
+    els.btnNDec.addEventListener('click', () => setN(state.n - 1));
+    els.btnNInc.addEventListener('click', () => setN(state.n + 1));
+
+    els.btnPlayPause.addEventListener('click', () => {
+      if (state.isPlaying) {
+        stopPlayback();
+        renderCurrentStep();
+      } else {
+        startPlayback();
+      }
+    });
+
+    els.btnStepForward.addEventListener('click', () => {
+      stopPlayback();
+      if (state.step < state.maxSteps) {
+        state.step++;
+        renderCurrentStep();
+      }
+    });
+
+    els.btnStepBack.addEventListener('click', () => {
+      stopPlayback();
+      if (state.step > 0) {
+        state.step--;
+        renderCurrentStep();
+      }
+    });
+
+    els.btnReset.addEventListener('click', () => {
+      stopPlayback();
+      state.step = 0;
+      renderCurrentStep();
+    });
+
+    els.btnComplete.addEventListener('click', () => {
+      stopPlayback();
+      state.step = state.maxSteps;
+      renderCurrentStep();
+    });
+
+    els.timelineScrubber.addEventListener('input', (e) => {
+      stopPlayback();
+      state.step = parseInt(e.target.value, 10);
+      renderCurrentStep();
+    });
+
+    // Speed Buttons
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.classList.remove('bg-cobalt', 'text-white');
+        });
+        btn.classList.add('bg-cobalt', 'text-white');
+        state.speedMultiplier = parseFloat(btn.dataset.speed);
+      });
+    });
+
+    // Iterative Mode Toggle
+    els.btnIterArrayMode.addEventListener('click', () => {
+      state.iterOptimized = false;
+      els.btnIterArrayMode.className = 'px-2.5 py-1 bg-ink text-white border-r-2 border-ink';
+      els.btnIterOptMode.className = 'px-2.5 py-1 bg-white text-ink hover:bg-marigold';
+      renderCurrentStep();
+    });
+
+    els.btnIterOptMode.addEventListener('click', () => {
+      state.iterOptimized = true;
+      els.btnIterOptMode.className = 'px-2.5 py-1 bg-ink text-white';
+      els.btnIterArrayMode.className = 'px-2.5 py-1 bg-white text-ink hover:bg-marigold border-r-2 border-ink';
+      renderCurrentStep();
+    });
+
+    // Synced Comparison vs Single Focus Mode Tabs
+    document.querySelectorAll('.view-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.view-tab').forEach(t => {
+          t.classList.remove('bg-ink', 'text-white');
+        });
+        tab.classList.add('bg-ink', 'text-white');
+
+        const mode = tab.dataset.view;
+        state.viewMode = mode;
+
+        if (mode === 'compare') {
+          els.treesSection.classList.remove('hidden');
+          els.treesSection.className = 'grid grid-cols-1 lg:grid-cols-2 gap-5';
+          els.naivePanel.classList.remove('hidden');
+          els.memoPanel.classList.remove('hidden');
+          els.bottomSection.classList.remove('hidden');
+          els.iterPanel.classList.remove('hidden');
+          els.iterPanel.className = 'xl:col-span-2 brutal-card flex flex-col justify-between overflow-hidden';
+        } else if (mode === 'naive') {
+          els.treesSection.classList.remove('hidden');
+          els.treesSection.className = 'grid grid-cols-1 gap-5';
+          els.naivePanel.classList.remove('hidden');
+          els.memoPanel.classList.add('hidden');
+          els.iterPanel.classList.add('hidden');
+        } else if (mode === 'memo') {
+          els.treesSection.classList.remove('hidden');
+          els.treesSection.className = 'grid grid-cols-1 gap-5';
+          els.naivePanel.classList.add('hidden');
+          els.memoPanel.classList.remove('hidden');
+          els.iterPanel.classList.add('hidden');
+        } else if (mode === 'iter') {
+          els.treesSection.classList.add('hidden');
+          els.iterPanel.classList.remove('hidden');
+          els.iterPanel.className = 'xl:col-span-2 brutal-card flex flex-col justify-between overflow-hidden';
+        }
+      });
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        els.btnPlayPause.click();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        els.btnStepForward.click();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        els.btnStepBack.click();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      recomputeAllTraces();
+    });
+  </script>
+</body>
+</html>

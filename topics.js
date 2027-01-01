@@ -95,16 +95,35 @@ const TOPICS = [
   {
     title: "Textbooks",
     items: [
+      
       {
         label:
-          "Textbook 1: Algorithmic Thinking with Python - Ajeesh Ramanujan, Narasimhan T",
+          "Textbook 1 : How to Solve It a new aspect of mathematical method - George Polya",
+        file: "files/textbooks/polya.pdf",
+        type: "Books",
+      },
+      {
+        label:
+          "Textbook 2 : Problem Solving and Programming Concepts - Maureen Sprankle, Jim Hubbard",
+        file: "files/textbooks/ATPB2.pdf",
+        type: "Books",
+      },
+      {
+        label:
+          "Textbook 3 : Algorithmic Thinking with Python - Ajeesh Ramanujan, Narasimhan T",
         file: "files/textbooks/ATPB1.pdf",
         type: "Books",
       },
       {
         label:
-          "Ref Book : How to Solve It a new aspect of mathematical method - George Polya",
-        file: "files/textbooks/polya.pdf",
+          "Textbook 4 : Python for Everyone - Mark Lutz",
+        file: "files/textbooks/ATPB1.pdf",
+        type: "Books",
+      },
+      {
+        label:
+        "Reference : Introduction to Computation and  Programming Using Python - John Guteg",
+        file: "files/textbooks/ATPB4.pdf",
         type: "Books",
       },
     ],
